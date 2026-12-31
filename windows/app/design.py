@@ -41,7 +41,7 @@ PAGES = [
     ("mouse", "右键菜单", "Explorer menu"),
     ("model", "模型与密钥", "Models && keys"),
     ("settings", "通用设置", "Settings"),
-    ("info", "关于米粒右键", "About"),
+    ("info", "关于与更新", "About && updates"),
 ]
 ICONS = {
     "home": "M3 10 12 3 21 10V20Q21 21 20 21H15V14H9V21H4Q3 21 3 20Z",

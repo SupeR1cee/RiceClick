@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from download import CACHE, ROOT, WD, digest, fetch_all, wheels
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 TITLE = "RiceClick"
 BUILD = ROOT / "build/windows"
 APP = BUILD / TITLE
@@ -205,7 +205,9 @@ def archive():
     with zipfile.ZipFile(result, "r") as z:
         if len(z.namelist()) != len(expected) or z.testzip() is not None:
             raise RuntimeError("Bad Windows ZIP")
-    print(result.name, result.stat().st_size, digest(result))
+    checksum = digest(result)
+    result.with_suffix(".sha256").write_text(checksum + "\n", encoding="ascii")
+    print(result.name, result.stat().st_size, checksum)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ from design import (
     tip,
 )
 from platform_integration import WINDOWS, KeyStore, registered, shell_enable
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QCheckBox, QFileDialog, QLineEdit, QMessageBox
 from studio import Window
@@ -36,9 +36,7 @@ from tasks import (
     save_recipe,
     summary,
 )
-
-VERSION = "1.1.0"
-REPO = "https://github.com/SupeR1cee/RiceClick"
+from updates import REPO, VERSION, UpdateCheck
 
 
 class Client(Window):
@@ -46,6 +44,20 @@ class Client(Window):
         self.vault = KeyStore(state.base)
         self.running = False
         super().__init__(state)
+
+        self.updater = UpdateCheck(self)
+        self.check_on_show = False
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self.check_on_show:
+            self.check_on_show = False
+            QTimer.singleShot(280, self.updater.request)
+
+    def go(self, i):
+        super().go(i)
+        if i == 7 and hasattr(self, "updater"):
+            self.updater.refresh()
 
     def handle(self, files, op=None):
         if self.running:
@@ -570,11 +582,40 @@ class Client(Window):
         box = panel()
         q = col(box, 12, 19)
         l.addWidget(box)
-        q.addWidget(rice(94))
-        q.addWidget(label("RiceClick " + VERSION, 22, True))
+        hero = row(space=13)
+        hero.addWidget(rice(68))
+        title = col(space=6)
+        title.addWidget(label("RiceClick  " + VERSION, 22, True))
+        title.addWidget(tip(t("米粒右键 · SupeR1cee · MIT 开源", "File tools · SupeR1cee · MIT")))
+        hero.addLayout(title, 1)
+        q.addLayout(hero)
+        q.addWidget(divider())
+
+        def toggle_auto(active):
+            self.set("checkOnOpen", active)
+            if active:
+                self.updater.request()
+
         q.addWidget(
-            tip(t("米粒右键 · RiceBox 系列 · SupeR1cee · MIT 开源", "A RiceBox app · SupeR1cee · MIT"))
+            self.toggle(
+                "checkOnOpen", True, t("打开应用时自动检查更新", "Check for updates on launch"), toggle_auto
+            )
         )
+        q.addWidget(
+            tip(
+                t(
+                    "仅向 GitHub 查询正式版本和更新说明，不会自动安装。",
+                    "Uses GitHub to check stable releases and notes. Installation is manual.",
+                )
+            )
+        )
+        bar = row()
+        check = button(t("检查更新", "Check now"), lambda: self.updater.request(manual=True), "checkVersion")
+        bar.addWidget(check)
+        status = tip("")
+        status.setObjectName("versionStatus")
+        bar.addWidget(status, 1)
+        q.addLayout(bar)
         q.addWidget(divider())
         q.addWidget(label(t("隐私与数据", "Privacy"), 16, True))
         q.addWidget(
@@ -593,7 +634,7 @@ class Client(Window):
                 )
             )
         )
-        q.addWidget(tip(str(self.state.base)))
+        q.addWidget(tip(t("设置位置　", "Settings location  ") + r"%LOCALAPPDATA%\RiceClick"))
         h = row()
         q.addLayout(h)
         for text, target in [

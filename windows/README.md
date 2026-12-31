@@ -13,6 +13,10 @@
 
 Windows 版的 OCR、抠图和人脸识别使用本地模型。结果请人工复核。专用受保护音频跳过，旧 .doc 先另存为 .docx。目录遍历跳过链接和目录联接。请在本地磁盘操作，不要选网络共享路径。批量操作和语音识别需留足临时空间。图片对比为单步预览，压缩后可能缩小尺寸。文档转 PDF 为纯文本重排。
 
+## 更新提醒
+
+打开工作台时，RiceClick 默认在后台读取 SupeR1cee/RiceClick 的 GitHub 正式版本号和更新说明。出现适用的新版本时，弹窗会列出版本、改动和下载入口。选「稍后提醒」会在下次打开时再次检查。「查看下载」只打开对应的 GitHub 发布页面。可在「关于与更新」手动检查或关闭启动检查。右键处理文件时不会单独发起版本检查。检查更新不上传文件、路径或模型密钥。
+
 ## English
 
 Extract the whole Windows-x64 ZIP to a stable folder on a local drive. Launch RiceClick.exe, then switch the language at bottom left. If MSVCP140.dll is missing, install the Microsoft Visual C++ x64 Redistributable from Microsoft. Unsigned builds may trigger warnings. Verify the publisher and checksums first and keep security protections on.
@@ -20,6 +24,8 @@ Extract the whole Windows-x64 ZIP to a stable folder on a local drive. Launch Ri
 Use Choose files, drop onto the window or opt into Explorer integration under Explorer menu. For Windows 11 try Show more options. For multiple files use Send to → RiceClick. Remove the menu before moving or deleting the portable directory. User settings remain in %LOCALAPPDATA%\RiceClick. The Windows user protects stored keys with DPAPI.
 
 Local actions work without a key. Review the address, material and any costs before optional AI requests. Double-check OCR, redactions and transcription. Protected music formats are skipped. Convert legacy .doc files to .docx first.
+
+On launch, the main window checks public GitHub release metadata in the background. A newer Windows version opens a prompt with changes. Choose View download to open its release page or Remind me later to defer to the next launch. Control this under About & updates. The check sends no local files, paths or model keys. Nothing installs automatically.
 
 ## Build
 

@@ -33,6 +33,7 @@ QUICK = [
 ]
 from design import LanguageSwitch
 from material import MaterialWindow
+from updates import VERSION
 
 
 class Window(MaterialWindow):
@@ -199,7 +200,7 @@ class Window(MaterialWindow):
         f = row()
         f.addWidget(label(t("结果另存，保留原文件。", "Results are saved separately."), 12, False, "#647994"))
         f.addStretch()
-        f.addWidget(label(t("Windows 版 · 1.1.0", "Windows · 1.1.0"), 12, False, "#647994"))
+        f.addWidget(label(t("Windows 版 · ", "Windows · ") + VERSION, 12, False, "#647994"))
         lay.addLayout(f)
 
     def alltools(self, lay):

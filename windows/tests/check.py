@@ -115,10 +115,139 @@ def api_tests():
     console("PASS 21 provider slots / 6 protocol fixtures / offline requests")
 
 
+def update_tests(app, win):
+    import time
+    from unittest.mock import patch
+
+    import updates
+    from PySide6.QtWidgets import QLabel
+    from updates import (
+        API,
+        FEED,
+        REPO,
+        VERSION,
+        ReleaseDialog,
+        allowed_redirect,
+        format_notes,
+        read_release,
+    )
+
+    assert REPO == "https://github.com/SupeR1cee/RiceClick"
+
+    def fixture(tag="v1.1.1", **kwargs):
+        obj = dict(
+            tag_name=tag,
+            html_url=REPO + "/releases/tag/" + tag,
+            draft=False,
+            prerelease=False,
+            assets=[dict(name="RiceClick-1.1.1-Windows-x64.zip")],
+            body="## 这次更新\n- 打开应用时自动检查新版本，显示版本号和更新内容。\n- 图片、视频和文件夹可分别查看快捷菜单。\n- 工作台和设置加入毛玻璃效果，左下角可切换中英文。\n## What's new\n- Read release notes at launch.\n## Files\n- Ignore",
+        )
+        obj.update(kwargs)
+        return json.dumps(obj).encode()
+
+    sample = read_release(fixture(), "1.1.0")
+    assert sample and sample.version == "1.1.1"
+    assert read_release(fixture("v1.0.0")) is None and read_release(fixture("v" + VERSION)) is None
+    assert read_release(fixture("v1.10.0"), "1.9.99").version == "1.10.0"
+    for raw in (
+        b"{}",
+        b"bad",
+        b"[]",
+        fixture("v2.0.1-beta"),
+        fixture("v1.2.3/../release"),
+        fixture("v9.0.0", prerelease=True),
+        fixture("v9.0.0", draft=True),
+        fixture("v2.0.0", html_url="https://example.invalid/"),
+        fixture("v2.0.0", assets=[]),
+        fixture("v2.0.0", assets=[dict(name="RiceClick-2.0.0-macOS-universal.dmg")]),
+    ):
+        require_block(lambda: read_release(raw))
+    assert format_notes(sample.body, True) == ["Read release notes at launch."]
+    assert len(format_notes(sample.body, False)) == 3
+    assert format_notes("## 更新内容\n- **图像** [下载](https://example.invalid/)", False) == ["图像 下载"]
+    assert allowed_redirect(REPO + "/releases/download/v1.1.1/RiceClick-update.json")
+    for bad in [
+        "http://github.com",
+        "https://evil.invalid/f",
+        "https://github.com/Other/RiceClick/releases/download/v1.1.1/RiceClick-update.json",
+        "https://release-assets.githubusercontent.com.evil.invalid",
+        "https://example.com@release-assets.githubusercontent.com/",
+    ]:
+        assert not allowed_redirect(bad)
+
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self, size):
+            return fixture("v1.3.1")
+
+    with patch("urllib.request.build_opener") as factory:
+        fake = factory.return_value
+        fake.open.side_effect = [OSError(), Response()]
+        assert updates.fetch_latest().version == "1.3.1"
+        calls = [r.args[0] for r in fake.open.call_args_list]
+        assert [req.full_url for req in calls] == [API, FEED]
+        assert all(req.data is None and not req.has_header("Authorization") for req in calls)
+    win.go(7)
+    app.processEvents()
+    preview = ReleaseDialog(win, sample, "1.1.0")
+    preview.show()
+    app.processEvents()
+    if ONWIN and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RICE_UI_CAPTURE") == "1":
+        proof = ROOT / ".work/ui-proof"
+        proof.mkdir(parents=True, exist_ok=True)
+        assert preview.grab().save(str(proof / "update-example.png"))
+    preview.reject()
+    app.processEvents()
+
+    def wait_for(check):
+        until = time.monotonic() + 6
+        while not check() and time.monotonic() < until:
+            app.processEvents()
+            time.sleep(0.01)
+        assert check()
+
+    checker = win.updater
+    checker.request(fetch=lambda: read_release(fixture("v1.2.1")))
+    wait_for(lambda: checker.dialog is not None)
+    assert any("1.2.1" in x.text() for x in checker.dialog.findChildren(QLabel))
+    checker.dialog.reject()
+    app.processEvents()
+    checker.request(fetch=lambda: None)
+    wait_for(lambda: checker.status == "current")
+    assert checker.dialog is None
+
+    def offline():
+        raise OSError("offline")
+
+    checker.request(fetch=offline)
+    wait_for(lambda: checker.status == "failed")
+    assert checker.dialog is None
+    win.state["checkOnOpen"] = False
+    checker.request(fetch=lambda: sample)
+    assert not checker.running
+    checker.request(manual=True, fetch=lambda: sample)
+    wait_for(lambda: checker.dialog is not None)
+    checker.dialog.reject()
+    win.state["checkOnOpen"] = True
+    win.go(0)
+    console(
+        "PASS stable version comparison, release and platform matching, alternate source, bilingual notes, launch dialog, offline, opt-out and manual check"
+    )
+
+
 def ui_tests(app, tmp):
     settings = Settings(tmp / "config", "zh")
     win = Client(settings)
     win.show()
+    update_tests(app, win)
     for name in ("check.svg", "chevron.svg"):
         image = QImageReader(str(HERE / name)).read()
         assert not image.isNull() and image.width() > 0, name
