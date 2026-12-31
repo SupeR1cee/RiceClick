@@ -1,0 +1,15 @@
+{
+  "name": "扫描 PDF 提取文字",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "1600",
+      "op": "pdfpng"
+    },
+    {
+      "arg": "",
+      "op": "ocr"
+    }
+  ]
+}

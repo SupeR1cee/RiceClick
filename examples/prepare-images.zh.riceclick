@@ -1,0 +1,23 @@
+{
+  "name": "投稿配图",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "1080",
+      "op": "jpg"
+    },
+    {
+      "arg": "500",
+      "op": "compress"
+    },
+    {
+      "arg": "Cover_{n}",
+      "op": "names"
+    },
+    {
+      "arg": "",
+      "op": "list"
+    }
+  ]
+}

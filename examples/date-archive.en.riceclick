@@ -1,0 +1,15 @@
+{
+  "name": "Photo archive by capture date",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "{shot}_{n}",
+      "op": "names"
+    },
+    {
+      "arg": "",
+      "op": "zip"
+    }
+  ]
+}

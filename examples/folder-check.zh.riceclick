@@ -1,0 +1,19 @@
+{
+  "name": "目录体检",
+  "schema": 1,
+  "sequence": false,
+  "steps": [
+    {
+      "arg": "",
+      "op": "list"
+    },
+    {
+      "arg": "",
+      "op": "dupes"
+    },
+    {
+      "arg": "",
+      "op": "sizes"
+    }
+  ]
+}

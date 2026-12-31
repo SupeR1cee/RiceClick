@@ -1,0 +1,19 @@
+{
+  "name": "截图隐私检查 · 输出后请复核",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "",
+      "op": "private"
+    },
+    {
+      "arg": "",
+      "op": "mask"
+    },
+    {
+      "arg": "600",
+      "op": "compress"
+    }
+  ]
+}

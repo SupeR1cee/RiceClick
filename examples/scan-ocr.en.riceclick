@@ -1,0 +1,15 @@
+{
+  "name": "OCR scanned PDF",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "1600",
+      "op": "pdfpng"
+    },
+    {
+      "arg": "",
+      "op": "ocr"
+    }
+  ]
+}

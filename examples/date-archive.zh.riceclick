@@ -1,0 +1,15 @@
+{
+  "name": "按拍摄日编号打包",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "{shot}_{n}",
+      "op": "names"
+    },
+    {
+      "arg": "",
+      "op": "zip"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Video delivery",
+  "schema": 1,
+  "sequence": false,
+  "steps": [
+    {
+      "arg": "",
+      "op": "inspect"
+    },
+    {
+      "arg": "0",
+      "op": "cover"
+    },
+    {
+      "arg": "9",
+      "op": "contact"
+    }
+  ]
+}

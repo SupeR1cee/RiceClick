@@ -1,0 +1,19 @@
+{
+  "name": "字幕、音轨和媒体报告",
+  "schema": 1,
+  "sequence": false,
+  "steps": [
+    {
+      "arg": "",
+      "op": "inspect"
+    },
+    {
+      "arg": "auto",
+      "op": "srt"
+    },
+    {
+      "arg": "",
+      "op": "mp3"
+    }
+  ]
+}

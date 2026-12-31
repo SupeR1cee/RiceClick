@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>cn.ricelab.riceclick</string>
+	<key>CFBundleName</key>
+	<string>RiceClick</string>
+	<key>CFBundleDisplayName</key>
+	<string>RiceClick</string>
+	<key>CFBundleExecutable</key>
+	<string>RiceClick</string>
+	<key>CFBundleIconFile</key>
+	<string>RiceClickApp</string>
+	<key>CFBundleVersion</key>
+	<string>100</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>RiceClick Recipe</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>cn.ricelab.riceclick.recipe</string>
+				<string>cn.ricelab.ricebox.recipe</string>
+			</array>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.data</string>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>RiceClick 米粒右键</string>
+				<key>en</key>
+				<string>RiceClick Actions</string>
+				<key>English</key>
+				<string>RiceClick Actions</string>
+				<key>zh-Hans</key>
+				<string>RiceClick 米粒右键</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>filesIn</string>
+			<key>NSPortName</key>
+			<string>RiceClick</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.file-url</string>
+				<string>NSFilenamesPboardType</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>RiceClick 文字助手</string>
+				<key>en</key>
+				<string>RiceClick Text</string>
+				<key>English</key>
+				<string>RiceClick Text</string>
+				<key>zh-Hans</key>
+				<string>RiceClick 文字助手</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>textIn</string>
+			<key>NSPortName</key>
+			<string>RiceClick</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+				<string>public.utf8-plain-text</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 SupeR1cee · MIT</string>
+	<key>RiceRepository</key>
+	<string></string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>cn.ricelab.riceclick.recipe</string>
+			<key>UTTypeDescription</key>
+			<string>RiceClick Recipe</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>riceclick</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>cn.ricelab.ricebox.recipe</string>
+			<key>UTTypeDescription</key>
+			<string>RiceBox Recipe</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ricebox</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

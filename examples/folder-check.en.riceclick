@@ -1,0 +1,19 @@
+{
+  "name": "Folder health check",
+  "schema": 1,
+  "sequence": false,
+  "steps": [
+    {
+      "arg": "",
+      "op": "list"
+    },
+    {
+      "arg": "",
+      "op": "dupes"
+    },
+    {
+      "arg": "",
+      "op": "sizes"
+    }
+  ]
+}

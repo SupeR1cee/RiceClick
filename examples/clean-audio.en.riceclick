@@ -1,0 +1,19 @@
+{
+  "name": "Clean and encode audio",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "10",
+      "op": "denoise"
+    },
+    {
+      "arg": "-16",
+      "op": "norm"
+    },
+    {
+      "arg": "",
+      "op": "m4a"
+    }
+  ]
+}

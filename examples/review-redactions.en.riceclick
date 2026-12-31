@@ -1,0 +1,19 @@
+{
+  "name": "Redact screenshots · verify output",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "",
+      "op": "private"
+    },
+    {
+      "arg": "",
+      "op": "mask"
+    },
+    {
+      "arg": "600",
+      "op": "compress"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Stitch and compress",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "vertical",
+      "op": "join"
+    },
+    {
+      "arg": "1000",
+      "op": "compress"
+    }
+  ]
+}

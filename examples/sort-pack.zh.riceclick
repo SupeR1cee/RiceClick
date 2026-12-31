@@ -1,0 +1,15 @@
+{
+  "name": "分类打包",
+  "schema": 1,
+  "sequence": true,
+  "steps": [
+    {
+      "arg": "",
+      "op": "sort"
+    },
+    {
+      "arg": "",
+      "op": "zip"
+    }
+  ]
+}
