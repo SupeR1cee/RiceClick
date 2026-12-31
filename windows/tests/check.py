@@ -157,6 +157,22 @@ def ui_tests(app, tmp):
         try:
             shell_enable(True)
             assert registered()
+            if os.environ.get("RICE_UI_CAPTURE") == "1":
+                proof_dir = ROOT / ".work/ui-proof"
+                proof_dir.mkdir(parents=True, exist_ok=True)
+                sample = tmp / "RiceClick.png"
+                sample.write_bytes((ROOT / "src/assets/Mascot.png").read_bytes())
+                target = tmp / "context-menu.bmp"
+                try:
+                    result = subprocess.run(
+                        [ROOT / ".work/native/shellproof.exe", sample, target], timeout=18
+                    )
+                    print("Windows Shell context test result", result.returncode, flush=True)
+                    if result.returncode == 0 and target.exists():
+                        with Image.open(target) as capture:
+                            capture.save(proof_dir / "windows-shell.png")
+                except subprocess.TimeoutExpired:
+                    print("No interactive desktop available for a context-menu capture.", flush=True)
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, ROOTS[0][0] + r"\command") as k:
                 assert str(EXE) in winreg.QueryValueEx(k, "")[0]
         finally:
@@ -286,8 +302,13 @@ def test(work):
     book = first("xlsx", sheet)
     assert b"<f>" not in zipfile.ZipFile(book).read("xl/worksheets/sheet1.xml")
     first("sheets", book, "1")
-    for k in ("list", "sort", "months", "dupes", "sizes", "empty"):
+    for k in ("list", "dupes", "sizes", "empty"):
         first(k, src)
+    for op in ("sort", "months"):
+        folder = perform(op, src)
+        copied = {f.name: hashlib.sha256(f.read_bytes()).digest() for f in folder.rglob("*") if f.is_file()}
+        assert copied == originals, op
+        assert all(f.is_dir() for f in folder.iterdir())
     perform("tree", src)
     perform("folders", src, "A,B")
     perform("new", src, "Report.docx")

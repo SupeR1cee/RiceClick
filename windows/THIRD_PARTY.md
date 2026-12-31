@@ -8,3 +8,4 @@ RiceClick © 2026 SupeR1cee. Application code is MIT licensed. The third-party c
 - whisper.cpp 1.9.6, OpenAI Whisper and ggml-base-q5_1. MIT notices included. LLVM-MinGW runtime files are accompanied by their license.
 - RapidOCR 1.4.4 model assets only, PaddleOCR PP-OCRv4 and U-2-Net (u2netp, distributed by rembg). See Apache 2.0 and MIT notices. Microsoft ONNX Runtime, NumPy and OpenCV headless enable local computer vision. The separate OpenCV FFmpeg plug-in is omitted.
 - Pillow, pi-heif, libheif, libde265, pypdfium2, pypdf, python-docx, openpyxl, et_xmlfile, defusedxml, lxml, qrcode, striprtf, send2trash, protobuf, flatbuffers, packaging, typing_extensions and colorama. Their versions and hashes are recorded in wheels.lock.json. See the bundled notices and each upstream distribution for supporting libraries.
+\nNoto Sans SC, copyright Adobe and contributors, is included under the SIL Open Font License 1.1. See licenses/NotoSansSC-OFL.txt.\n

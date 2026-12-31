@@ -107,6 +107,7 @@ def assemble(d):
                     extract(z, f, pkg, name)
     for n in MODELS:
         shutil.copyfile(CACHE / n, models / n)
+    shutil.copyfile(CACHE / "NotoSansSC.ttf", assets / "NotoSansSC.ttf")
     for n in NOTICES:
         shutil.copyfile(CACHE / n, lic / n)
     for n in ["native.lock.json", "wheels.lock.json"]:
@@ -152,7 +153,7 @@ def assemble(d):
 
 def package():
     BUILD.mkdir(parents=True, exist_ok=True)
-    fetch_all(wheels() + [PINS[f] for f in [PYTHON, *NOTICES, *MODELS]])
+    fetch_all(wheels() + [PINS[f] for f in [PYTHON, "NotoSansSC.ttf", *NOTICES, *MODELS]])
     with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         stage = Path(tmp) / TITLE
         assemble(stage)

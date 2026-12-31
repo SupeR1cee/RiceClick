@@ -38,6 +38,42 @@ def start():
             win = Client(Settings(Path(d), "zh"))
             win.show()
             app.processEvents()
+            if (
+                sys.platform == "win32"
+                and os.environ.get("GITHUB_ACTIONS") == "true"
+                and os.environ.get("RICE_UI_CAPTURE") == "1"
+            ):
+                # Only our own isolated test widgets. No screen, desktop, account or user data.
+                import json
+                import platform
+
+                from quick import QuickMenu
+
+                output = Path(d) / "proof"
+                output.mkdir()
+                for page in [0, 4, 6]:
+                    win.go(page)
+                    app.processEvents()
+                    assert win.grab().save(str(output / f"window-{page}.png"))
+                win.go(0)
+                for kind, files in [("picture", [str(MASCOT)]), ("folder", [d])]:
+                    popup = QuickMenu(files, win.state, win)
+                    popup.show()
+                    app.processEvents()
+                    assert popup.isVisible()
+                    assert popup.grab().save(str(output / f"menu-{kind}.png"))
+                    popup.close()
+                    app.processEvents()
+                info = dict(
+                    OS=platform.platform(),
+                    qt=app.platformName(),
+                    version="1.1.0",
+                    exec=Path(sys.executable).name,
+                )
+                (output / "environment.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+                import shutil
+
+                shutil.copytree(output, HERE.parents[3] / ".work/ui-proof", dirs_exist_ok=True)
             win.language.tabs[1].click()
             app.processEvents()
             assert win.en and not win.grab().isNull()

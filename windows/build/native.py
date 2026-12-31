@@ -71,6 +71,23 @@ def build():
     fetch_all([ITEMS[k] for k in CORE])
     tool = compiler()
     launcher(tool)
+    sp.run(
+        [
+            tool / "bin/x86_64-w64-mingw32-clang",
+            "-Os",
+            "-s",
+            "-municode",
+            WD / "tests/shellproof.c",
+            "-o",
+            OUT / "shellproof.exe",
+            "-lole32",
+            "-lshell32",
+            "-luuid",
+            "-luser32",
+            "-lgdi32",
+        ],
+        check=True,
+    )
     with tempfile.TemporaryDirectory(prefix="rice-w64-", dir="/tmp") as tmp:
         work = Path(tmp)
         (work / "llvm").symlink_to(tool, target_is_directory=True)

@@ -174,7 +174,15 @@ def scroll(content):
 
 def style(app):
     app.setStyle("Fusion")
-    font = QFont("Microsoft YaHei UI" if os.name == "nt" else "PingFang SC")
+    from PySide6.QtGui import QFontDatabase
+
+    family = "Microsoft YaHei UI" if os.name == "nt" else "PingFang SC"
+    if os.name == "nt" and family not in QFontDatabase.families():
+        font_id = QFontDatabase.addApplicationFont(str(HERE / "NotoSansSC.ttf"))
+        names = QFontDatabase.applicationFontFamilies(font_id)
+        if names:
+            family = names[0]
+    font = QFont(family)
     font.setPixelSize(14)
     app.setFont(font)
     app.setStyleSheet(

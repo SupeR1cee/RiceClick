@@ -38,7 +38,7 @@ def model_path(name):
 
 def font_paths():
     folder = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "Fonts"
-    return [
+    return [HERE / "NotoSansSC.ttf"] + [
         folder / f for f in ["msyh.ttc", "msyhbd.ttc", "simhei.ttf", "simsun.ttc", "segoeui.ttf", "arial.ttf"]
     ]
 
@@ -214,6 +214,11 @@ def textpdf(p, dst):
     )
 
     _app = QGuiApplication.instance() or QGuiApplication([])
+    if os.name == "nt":
+        from PySide6.QtGui import QFontDatabase
+
+        if "Microsoft YaHei UI" not in QFontDatabase.families():
+            QFontDatabase.addApplicationFont(str(HERE / "NotoSansSC.ttf"))
     pdf = QPdfWriter(str(dst))
     pdf.setPageSize(QPageSize(QPageSize.A4))
     pdf.setResolution(96)
@@ -222,7 +227,11 @@ def textpdf(p, dst):
         painter.setPen(QColor("#202b39"))
         y = 55
         pages = 1
-        font = QFont("Microsoft YaHei UI" if os.name == "nt" else "PingFang SC")
+        font = QFont(
+            ("Microsoft YaHei UI" if "Microsoft YaHei UI" in QFontDatabase.families() else "Noto Sans SC")
+            if os.name == "nt"
+            else "PingFang SC"
+        )
         font.setPixelSize(17)
         fmt = QTextOption()
         fmt.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
