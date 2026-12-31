@@ -100,7 +100,10 @@ class QuickMenu(QDialog):
         self.paths = paths
         self.result_key = None
         self.preview = preview
-        self.setWindowTitle("RiceClick")
+        self._finishing = False
+        summary = selection_label(paths, state.get("language", "zh") == "en")
+        self.setWindowTitle("RiceClick · " + summary)
+        self.setAccessibleName(self.windowTitle())
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setFixedWidth(350)
         self.effect = state.get("glass", True) and not accessibility_mode()
@@ -121,7 +124,7 @@ class QuickMenu(QDialog):
         title.addWidget(rice(40))
         box = col(space=1)
         box.addWidget(label("RiceClick", 16, True))
-        box.addWidget(label(selection_label(paths, en), 12, False, "#536882"))
+        box.addWidget(label(summary, 12, False, "#536882"))
         title.addLayout(box, 1)
         close = QPushButton()
         close.setAutoDefault(False)
@@ -135,7 +138,7 @@ class QuickMenu(QDialog):
         self.buttons = []
 
         def add(key, txt, sym, clr="#486283", tail=None):
-            item = QPushButton("   " + txt)
+            item = QPushButton("   " + txt.replace("&", "&&"))
             item.setAccessibleName(txt)
             item.setAutoDefault(False)
             item.setCursor(Qt.PointingHandCursor)
@@ -227,8 +230,22 @@ class QuickMenu(QDialog):
                 return True
         return super().eventFilter(w, e)
 
+    def done(self, result):
+        # Hiding a tool window can synchronously emit WindowDeactivate before
+        # isVisible changes. Do not replace an accepted choice with Rejected.
+        self._finishing = True
+        try:
+            super().done(result)
+        finally:
+            self._finishing = False
+
     def event(self, e):
-        if e.type() == QEvent.WindowDeactivate and self.isVisible() and not self.preview:
+        if (
+            e.type() == QEvent.WindowDeactivate
+            and self.isVisible()
+            and not self.preview
+            and not self._finishing
+        ):
             self.reject()
         return super().event(e)
 

@@ -70,3 +70,13 @@ jobs:
           path: .work/ui-proof/
           if-no-files-found: warn
           retention-days: 2
+      - name: Archive the tested directory without rebuilding
+        run: python windows/build/package.py --archive-only
+      - name: Retain the verified Windows zip for manual release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: RiceClick-Windows-verified
+          path: dist/RiceClick-1.1.0/RiceClick-1.1.0-Windows-x64.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2

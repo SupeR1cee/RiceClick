@@ -18,6 +18,18 @@ int WINAPI wWinMain(HINSTANCE h,HINSTANCE old,PWSTR raw,int show) {
     if(swprintf(runtime,32768,L"%ls\\runtime",root)<0 || swprintf(dll,32768,L"%ls\\python314.dll",runtime)<0)return error_box();
     if(!SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32|LOAD_LIBRARY_SEARCH_USER_DIRS)||
        !AddDllDirectory(runtime)||!SetCurrentDirectoryW(root))return error_box();
+    /* The Qt/Python extensions need the official x64 MSVC redistributable. */
+    static const wchar_t *const vc[]={L"msvcp140.dll", L"msvcp140_1.dll", L"msvcp140_2.dll"};
+    for(int i=0;i<3;i++){
+        if(!LoadLibraryExW(vc[i],NULL,LOAD_LIBRARY_SEARCH_SYSTEM32)){
+            MessageBoxW(NULL,
+                L"RiceClick requires the Microsoft Visual C++ x64 Redistributable. Install or repair it from Microsoft, then try again.\n\n"
+                L"请从微软官网下载或修复 Visual C++ x64 运行库，安装后再打开米粒右键。\n\n"
+                L"https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+                L"RiceClick",MB_OK|MB_ICONWARNING);
+            return 1;
+        }
+    }
     HMODULE lib=LoadLibraryExW(dll,NULL,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
     if(!lib)return error_box();
     Entry run=(Entry)GetProcAddress(lib,"Py_Main");

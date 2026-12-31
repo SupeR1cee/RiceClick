@@ -9,6 +9,7 @@ from design import (
     HERE,
     RES,
     TOOLS,
+    Choice,
     button,
     col,
     divider,
@@ -21,7 +22,7 @@ from design import (
 from platform_integration import WINDOWS, KeyStore, registered, shell_enable
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFileDialog, QLineEdit, QMessageBox
+from PySide6.QtWidgets import QCheckBox, QFileDialog, QLineEdit, QMessageBox
 from studio import Window
 from tasks import (
     chat,
@@ -117,7 +118,7 @@ class Client(Window):
         u = col(f, 12, 18)
         l.addWidget(f)
         u.addWidget(label(t("保存结果", "Save results"), 16, True))
-        combo = QComboBox()
+        combo = Choice()
         for key, z, e in [
             ("near", "原文件旁", "Next to originals"),
             ("fixed", "固定目录", "Fixed folder"),
@@ -314,6 +315,23 @@ class Client(Window):
             h.addWidget(button(t("撤销…", "Undo…"), lambda item=item: safe(self, lambda: undo(item)), "link"))
         l.addStretch()
 
+    def preview_menu(self, kind):
+        # Use only sample metadata to populate the menu. An action always needs a real selection.
+        import tempfile
+
+        from quick import QuickMenu
+
+        with tempfile.TemporaryDirectory(prefix="RiceClick-") as d:
+            samples = {"image": RES / "assets/Mascot.png", "video": Path(d) / "sample.mp4", "folder": Path(d)}
+            popup = QuickMenu([str(samples[kind])], self.state, self, preview=True)
+            if not popup.exec():
+                return
+            key = popup.result_key
+        if key == "settings":
+            self.go(6)
+        elif key:
+            self.pick(key, folder=kind == "folder")
+
     def menu_config(self, l):
         t = self.tr2
         f = panel()
@@ -352,13 +370,18 @@ class Client(Window):
                     BLUE,
                 )
             )
-        u.addWidget(
-            button(
-                t("预览图片右键菜单", "Preview image menu"),
-                lambda: self.handle([str(RES / "assets/Mascot.png")]),
-                "link",
+        previews = row(space=11)
+        previews.addWidget(tip(t("预览右键菜单", "Preview menu")))
+        for kind, zh, en in (
+            ("image", "图片", "Image"),
+            ("video", "视频", "Video"),
+            ("folder", "文件夹", "Folder"),
+        ):
+            previews.addWidget(
+                button(t(zh, en), lambda k=kind: safe(self, lambda: self.preview_menu(k)), "link")
             )
-        )
+        previews.addStretch()
+        u.addLayout(previews)
         l.addWidget(
             tip(
                 t(
@@ -410,7 +433,7 @@ class Client(Window):
         f = panel()
         v = col(f, 12, 19)
         l.addWidget(f)
-        provider = QComboBox()
+        provider = Choice()
         names = [
             "DeepSeek",
             "Qwen",
@@ -435,7 +458,7 @@ class Client(Window):
             "Custom 3",
         ]
         provider.addItems(names if self.en else [p["name"] for p in PROFILES])
-        wire = QComboBox()
+        wire = Choice()
         for k, desc in PROTOCOLS.items():
             wire.addItem(desc, k)
         base = QLineEdit()

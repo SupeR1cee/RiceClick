@@ -31,7 +31,7 @@ from assistant_api import (
     step,
 )
 from client import Client
-from design import TOOLS, style
+from design import HERE, TOOLS, style
 from PIL import Image, ImageDraw, ImageFont
 from platform_integration import (
     EXE,
@@ -43,7 +43,8 @@ from platform_integration import (
     shortcut,
 )
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QImageReader
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox
 from quick import QuickMenu
 from tasks import run_job
 from win_backend import tool_path
@@ -118,6 +119,36 @@ def ui_tests(app, tmp):
     settings = Settings(tmp / "config", "zh")
     win = Client(settings)
     win.show()
+    for name in ("check.svg", "chevron.svg"):
+        image = QImageReader(str(HERE / name)).read()
+        assert not image.isNull() and image.width() > 0, name
+    win.go(6)
+    app.processEvents()
+    check = win.main.findChildren(QCheckBox)[0]
+    selected = check.grab().toImage()
+    check.click()
+    app.processEvents()
+    assert check.grab().toImage() != selected
+    check.click()
+    win.main.findChild(QComboBox).showPopup()
+    app.processEvents()
+    win.main.findChild(QComboBox).hidePopup()
+    win.go(4)
+    app.processEvents()
+    for kind, expected in [("image", "compress"), ("video", "inspect"), ("folder", "sort")]:
+
+        def click_action():
+            dialog = QApplication.activeModalWidget()
+            assert isinstance(dialog, QuickMenu)
+            dialog.buttons[1].click()
+
+        picks = []
+        win.pick = lambda op, folder: picks.append((op, folder))
+        QTimer.singleShot(50, click_action)
+        win.preview_menu(kind)
+        assert picks == [(expected, kind == "folder")], (kind, picks)
+        del win.pick
+    console("PASS rendered controls and three file-type menus without processing example files")
     for n in [0, 1, 0]:
         win.language.tabs[n].click()
         for j in range(8):
@@ -130,10 +161,30 @@ def ui_tests(app, tmp):
     assert not win.property("glass")
     win.setGlass(True)
     app.processEvents()
-    menu = QuickMenu([str(tmp / "example.mp4")], settings, preview=True)
+    menu = QuickMenu([str(tmp / "example.mp4")], settings, win)
     assert menu.buttons[0].objectName() == "ask" and any("inspect" == b.objectName() for b in menu.buttons)
     QTimer.singleShot(20, menu.buttons[1].click)
-    assert menu.exec() and menu.result_key
+    assert menu.exec() and menu.result_key == "inspect"
+    hidden = Client(settings)
+    invoked = []
+
+    def click_first():
+        popup = QApplication.activeModalWidget()
+        assert isinstance(popup, QuickMenu)
+        popup.buttons[1].click()
+
+    from unittest.mock import patch
+
+    import tasks
+
+    with patch.object(tasks, "perform", lambda w, files, r: invoked.append((files, r["steps"][0]["op"]))):
+        sample = str(tmp / "example.mp4")
+        QTimer.singleShot(40, click_first)
+        hidden.handle([sample])
+        assert invoked == [([sample], "inspect")], invoked
+    assert not hidden.isVisible()
+    hidden.close()
+    console("PASS dispatch after accepting a tool from both the visible and hidden parent windows")
     assert run_job(win, dict(mode="catalog"))["count"] == 71
     secrets = KeyStore(tmp / "config")
     fake = "Local-Only-Test-Fixture"
@@ -163,16 +214,22 @@ def ui_tests(app, tmp):
                 sample = tmp / "RiceClick.png"
                 sample.write_bytes((ROOT / "src/assets/Mascot.png").read_bytes())
                 target = tmp / "context-menu.bmp"
-                try:
-                    result = subprocess.run(
-                        [ROOT / ".work/native/shellproof.exe", sample, target], timeout=18
-                    )
-                    print("Windows Shell context test result", result.returncode, flush=True)
-                    if result.returncode == 0 and target.exists():
-                        with Image.open(target) as capture:
-                            capture.save(proof_dir / "windows-shell.png")
-                except subprocess.TimeoutExpired:
-                    print("No interactive desktop available for a context-menu capture.", flush=True)
+                # Isolate the app's language and history for the one selected, synthetic file.
+                local = tmp / "appdata"
+                Settings(local / "RiceClick", "zh").save()
+                panel = tmp / "opened-popup.bmp"
+                result = subprocess.run(
+                    [ROOT / ".work/native/shellproof.exe", sample, target, EXE, panel],
+                    timeout=42,
+                    env=dict(os.environ, LOCALAPPDATA=str(local)),
+                )
+                print("Windows Shell context test result", result.returncode, flush=True)
+                for bmp, name in [(target, "windows-shell.png"), (panel, "opened-popup.png")]:
+                    if bmp.exists():
+                        with Image.open(bmp) as capture:
+                            capture.save(proof_dir / name)
+                result.check_returncode()
+                assert sample.read_bytes() == (ROOT / "src/assets/Mascot.png").read_bytes()
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, ROOTS[0][0] + r"\command") as k:
                 assert str(EXE) in winreg.QueryValueEx(k, "")[0]
         finally:

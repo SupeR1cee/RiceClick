@@ -2,11 +2,11 @@
 
 支持 64 位 Windows 10（22H2）和 Windows 11。建议使用 Windows 11。无需单独安装 Python、Office 或 FFmpeg。
 
-1. 从 SupeR1cee/RiceClick 的 Releases 选择 Windows-x64.zip，在访达或 Windows 的文件资源管理器中完整解压。不要在压缩包里运行，也不要单独移动 EXE。
+1. 从 SupeR1cee/RiceClick 的 Releases 选择 Windows-x64.zip，在 Windows 文件资源管理器中右键选「全部解压」。不要在压缩包里运行，也不要单独移动 EXE。
 2. 把整个 RiceClick 文件夹放到固定的本机位置，例如用户目录里的 Apps 文件夹。双击 RiceClick.exe。未使用商业代码签名证书，系统可能提醒未知发布者。请核对来源与 SHA256SUMS。遇到安全软件报毒、文件损坏或校验不符时请停止，不要关闭安全防护。
-3. 如遇 MSVCP140.dll 缺失，请从微软官方页面安装适用于 x64 的 Visual C++ 运行库，再重试。https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+3. 如遇 MSVCP140 系列组件缺失，请从微软官方页面安装适用于 x64 的 Visual C++ 运行库，再重试。https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
 4. 主窗口可直接拖入文件或文件夹。左下角可切换简体中文与 English。在「通用设置」调整毛玻璃、预览、推荐和保存位置。
-5. 打开「右键菜单 → 启用右键入口」。单选文件、文件夹或文件夹背景后右键找 RiceClick，Windows 11 通常在「显示更多选项」中。多选时用「发送到 → RiceClick」，也可将多份文件拖到主窗口。
+5. 打开「右键菜单 → 启用右键入口」。单选文件、文件夹或文件夹背景后右键找 RiceClick，Windows 11 通常在「显示更多选项」中。多选时用「发送到 → RiceClick」，也可将多份文件拖到主窗口。想先看看不同类型的快捷操作，在「右键菜单」点图片、视频或文件夹。
 6. 首次体验可选一张普通 PNG，点「用一句话处理」输入「图片压到 500 KB」。按 Ctrl+Enter 确认计划，查看输出位置，再点执行。每次创建新目录，原件保留。
 7. 如需问答，先在「模型与密钥」选择服务、协议、地址、自己的模型名和 API Key。只接受远程 HTTPS 或本机回环地址。调用前核对文本与目的地，可能计费。密钥只在本机为当前 Windows 用户加密保存。不要分享设置文件夹。
 8. 移动、升级或卸载前先在「右键菜单」移除入口。退出后再移动或删除程序文件夹。个人设置位于 %LOCALAPPDATA%\RiceClick，按需清空历史、移除密钥。输出文件不会随卸载删除。

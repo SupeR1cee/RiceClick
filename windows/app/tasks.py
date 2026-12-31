@@ -14,6 +14,7 @@ from design import (
     DEV,
     HERE,
     TOOLS,
+    Choice,
     button,
     col,
     label,
@@ -27,7 +28,6 @@ from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox,
     QDialog,
     QFileDialog,
     QInputDialog,
@@ -286,7 +286,7 @@ def edit_recipe(w, r, files=None, creating=False):
     name.setPlaceholderText(t("常用动作名称", "Recipe name"))
     if creating:
         l.addWidget(name)
-    combo = QComboBox()
+    combo = Choice()
     combo.addItems(
         [
             t("按顺序处理 · 下一步读取上一步的结果", "Sequential · Process the previous results"),
@@ -625,7 +625,7 @@ def ask(w, files):
         )
     )
     f = row()
-    provider = QComboBox()
+    provider = Choice()
     provider.addItems([v["name"] for v in PROFILES])
     provider.setCurrentIndex(w.state.get("model", 0))
     provider.setMaximumWidth(165)

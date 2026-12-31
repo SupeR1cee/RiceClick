@@ -8,9 +8,11 @@ from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
+    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QListView,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -172,6 +174,19 @@ def scroll(content):
     return q
 
 
+class Choice(QComboBox):
+    """Use the same item spacing, colors and keyboard behavior across selectors."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        view = QListView()
+        view.setFrameShape(QFrame.NoFrame)
+        view.setSpacing(1)
+        view.setMouseTracking(True)
+        self.setView(view)
+        self.setMaxVisibleItems(9)
+
+
 def style(app):
     app.setStyle("Fusion")
     from PySide6.QtGui import QFontDatabase
@@ -210,9 +225,12 @@ def style(app):
  QPushButton#nav{text-align:left;border:0;background:transparent;padding:10px 14px;border-radius:9px;color:#354964;font-size:15px}
  QPushButton#nav:checked{background:#e0ebff;color:#134fcb;font-weight:600} QPushButton#nav:hover:!checked{background:#e9eff9}
  QComboBox::drop-down{border:none;width:24px} QComboBox::down-arrow{width:14px;height:14px;image:url("__CHEVRON__");} QComboBox QAbstractItemView,QMenu{background:white;color:#1b2c47;selection-background-color:#dfebff;selection-color:#104bc6;padding:4px;border:1px solid #dce6ef}
- QMenu::item{padding:7px 18px} QMenu::item:selected{background:#e4eeff;color:#134fcb}
+ QComboBox {padding-right:25px}
+ QComboBox QAbstractItemView::item{padding:6px 9px;border-radius:6px;min-height:21px}
+ QComboBox QAbstractItemView::item:selected{background:#e2edff;color:#104bc6}
+ QMenu::item{padding:7px 18px;border-radius:6px} QMenu::item:selected{background:#e4eeff;color:#134fcb}
  QCheckBox{spacing:8px} QCheckBox::indicator{width:16px;height:16px;border-radius:5px;border:1px solid #b9c8db;background:white}
- QCheckBox::indicator:checked{image:url("__CHECK__");border:1px solid transparent;}
+ QCheckBox::indicator:checked{image:url("__CHECK__");background:#2066df;border:1px solid #2066df;}
  QToolTip{color:#162539;background:white;padding:5px;border:1px solid #d7e2ef}
  QListWidget::item{padding:7px} QListWidget::item:selected{color:#144fba;background:#e6efff;border-radius:5px}
  """.replace("__CHEVRON__", (HERE / "chevron.svg").as_posix()).replace(

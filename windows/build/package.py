@@ -129,7 +129,7 @@ def assemble(d):
         if path.suffix in (".json", ".py"):
             shutil.copyfile(path, assets / path.name)
     for path in (WD / "app").iterdir():
-        if path.suffix in (".json", ".py", ".qss"):
+        if path.suffix in (".json", ".py", ".qss", ".svg"):
             shutil.copyfile(path, assets / path.name)
     (assets / "assets").mkdir()
     shutil.copyfile(ROOT / "src/assets/Mascot.png", assets / "assets/Mascot.png")
@@ -148,7 +148,28 @@ def assemble(d):
             p.unlink()
         if p.is_symlink():
             raise ValueError("Disallowed link " + p.name)
-    assert (assets / "rice_main.py").is_file()
+    for filename in ("rice_main.py", "check.svg", "chevron.svg", "NotoSansSC.ttf", "assets/Mascot.png"):
+        if not (assets / filename).is_file():
+            raise FileNotFoundError(filename)
+    record_manifest(d)
+
+
+def record_manifest(folder):
+    entries = []
+    for p in sorted(folder.rglob("*")):
+        if not p.is_file():
+            continue
+        path = p.relative_to(folder).as_posix()
+        if p.suffix.lower() in (".pyc", ".key", ".pfx", ".p8", ".pem", ".p12") or p.name in (
+            "shellproof.exe",
+            "settings.json",
+            ".env",
+            "environment.json",
+            ".DS_Store",
+        ):
+            raise ValueError("Unwanted file: " + path)
+        entries.append(digest(p) + "  " + path)
+    (BUILD / "package-manifest.txt").write_text("\n".join(entries) + "\n", encoding="utf-8", newline="\n")
 
 
 def package():
@@ -169,10 +190,21 @@ def archive():
     out = ROOT / "dist" / ("RiceClick-" + VERSION)
     out.mkdir(parents=True, exist_ok=True)
     result = out / f"RiceClick-{VERSION}-Windows-x64.zip"
+    expected = {
+        s.split("  ", 1)[1]: s[:64] for s in (BUILD / "package-manifest.txt").read_text("utf-8").splitlines()
+    }
+    for name in ("RiceClick.exe", "app/check.svg", "app/chevron.svg", "app/rice_main.py"):
+        if name not in expected:
+            raise RuntimeError("Incomplete package")
     with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for p in sorted(APP.rglob("*")):
-            if p.is_file() and p.name != ".DS_Store":
-                z.write(p, str(p.relative_to(BUILD).as_posix()))
+        for name, sha in expected.items():
+            p = APP / name
+            if not p.is_file() or p.is_symlink() or digest(p) != sha:
+                raise RuntimeError("Changed after staging: " + name)
+            z.write(p, TITLE + "/" + name)
+    with zipfile.ZipFile(result, "r") as z:
+        if len(z.namelist()) != len(expected) or z.testzip() is not None:
+            raise RuntimeError("Bad Windows ZIP")
     print(result.name, result.stat().st_size, digest(result))
 
 
