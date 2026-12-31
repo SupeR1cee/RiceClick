@@ -69,10 +69,6 @@ find "$dst" -name '.DS_Store' -delete
 find "$dst" -name '__pycache__' -type d -prune -exec rm -rf {} +
 find "$dst" -type f -exec chmod go-w {} +
 plutil -lint "$dst/Info.plist"
-if [[ -n "${RICE_REPOSITORY:-}" ]];then
- [[ "$RICE_REPOSITORY" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][.a-zA-Z0-9_-]{0,99}$ && "$RICE_REPOSITORY" != *..* ]] || exit 4
- plutil -replace RiceRepository -string "$RICE_REPOSITORY" "$dst/Info.plist"
-fi
 args=(--force --sign "$id")
 if [[ "$id" != "-" ]];then args+=(--timestamp --options runtime);fi
 if [[ "$id" != "-" ]];then

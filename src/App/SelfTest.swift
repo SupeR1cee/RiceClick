@@ -2,7 +2,42 @@ import AppKit
 import Foundation
 
 enum SelfTest {
+    static func testUpdates() throws {
+        let project = "https://github.com/SupeR1cee/RiceClick"
+        let notes = "## 这次更新\n- **右键** [入口](https://example.invalid)\n- 文件整理\n## What's new\n- Read notes\n## Files\n- DMG"
+        func fixture(_ tag: String, change: Object = [:]) throws -> Data {
+            var value: Object = ["tag_name": tag, "html_url": project + "/releases/tag/" + tag,
+                "draft": false, "prerelease": false, "body": notes,
+                "assets": [["name": "RiceClick-1.1.1-macOS-universal.dmg"]]]
+            value.merge(change) { _, new in new }
+            return try JSONSerialization.data(withJSONObject: value)
+        }
+        precondition(Store.shared.autoCheck && OfficialRelease.repo == project)
+        let reference = try OfficialRelease.parse(fixture("v1.10.0"), current: "1.9.12")
+        precondition(reference?.latest == "1.10.0")
+        precondition(reference?.changes(en: true) == ["Read notes"])
+        precondition(reference?.changes(en: false) == ["右键 入口", "文件整理"])
+        precondition(reference?.link.absoluteString == project + "/releases/tag/v1.10.0")
+        let same = try OfficialRelease.parse(fixture("v" + version))
+        let older = try OfficialRelease.parse(fixture("1.0.0"))
+        precondition(same == nil && older == nil)
+        for data in [
+            Data("bad".utf8), try fixture("v9.0.0-beta"), try fixture("v9.0.0/../../"),
+            try fixture("v9.0.0", change: ["html_url":"https://example.invalid/"]),
+            try fixture("v9.0.0", change: ["draft":true]), try fixture("v9.0.0", change: ["prerelease":true]),
+            try fixture("v9.0.0", change:["assets":[["name":"RiceClick-9.0.0-Windows-x64.zip"]]]),
+        ] {
+            do { _ = try OfficialRelease.parse(data); preconditionFailure("Invalid release accepted") }
+            catch {}
+        }
+        precondition(Updates.allowed(URL(string: project + "/releases/download/v1.1.1/RiceClick-update.json")!))
+        for text in ["http://github.com/", "https://example.invalid/", "https://github.com/untrusted/RiceClick/releases/download/v1.1.1/RiceClick-update.json", "https://release-assets.githubusercontent.com.example.invalid/"] {
+            precondition(!Updates.allowed(URL(string:text)!))
+        }
+        print("PASS official version check, platform, bilingual release notes, safe destinations and upgrade defaults")
+    }
     static func run() throws {
+        try testUpdates()
         let original = Store.shared.glass
         Store.shared.glass = !original
         precondition(defaults.bool(forKey: "frostedGlass") != original)

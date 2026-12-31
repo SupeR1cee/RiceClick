@@ -1,13 +1,14 @@
 # 版本记录 · Changelog
 
-## 1.1.0
+## 1.1.1
 
+- 自动查询官方 GitHub 正式版。打开主窗口时如有新版本，会显示当前版本、最新版本和对应语言的更新说明，无需配置仓库。可以稍后再看，或打开发布页自行下载。
 - 首次提供 Windows x64 便携版。支持文件资源管理器的右键入口、发送到、拖放和多选，支持中英文。设置中可以查看图片、视频和文件夹的快捷操作。
 - Mac 新增工作台和六项常用工具入口。两端都支持毛玻璃界面和中英文分段切换，也可关闭毛玻璃。
 - Windows 版加入本地文字识别、主体提取、转写和媒体处理。两个系统共用 71 项操作与 10 个内置动作，识别、排版和编码结果可能不同。
 - Windows 用当前用户的 DPAPI 保存密钥。Mac 继续使用钥匙串。模型请求前会展示目标和内容。
 
-Windows x64 joins macOS. Both versions offer a bilingual workbench, optional frosted surfaces, local file actions and contextual shortcuts. Windows supports per-user Explorer integration and Send to. See [the v1.1.0 notes](docs/RELEASE.md) for download, testing and signing details.
+Windows x64 joins macOS. The main window checks for stable, platform-specific releases and shows localized changes on launch. Both versions offer a bilingual workbench, optional frosted surfaces, local file actions and contextual shortcuts. Windows supports per-user Explorer integration and Send to. See [the v1.1.1 notes](docs/RELEASE.md) for download, testing and signing details.
 
 ## 1.0.0
 

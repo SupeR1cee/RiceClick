@@ -6,9 +6,9 @@
 
 在访达或文件资源管理器里，选中文件，右键打开 RiceClick。比如收到 20 张大小不一的照片，选「投稿配图」就能统一限宽、压缩、编号，顺手做一份 Excel 清单。结果另存到新文件夹，原件留在原处。
 
-**[下载 Windows x64 · ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-Windows-x64.zip)**　 **[下载 Mac 通用版 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-macOS-universal.dmg)**　 [中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-Install-zh.pdf)
+**[下载 Windows x64 · ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-Windows-x64.zip)**　 **[下载 Mac 通用版 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-macOS-universal.dmg)**　 [中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-Install-zh.pdf)
 
-[v1.1.0 正式版](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.0) · [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/SHA256SUMS) · [English](docs/README.en.md) · [Windows 说明](windows/README.md) · [Mac 说明](使用说明.md) · [全部 71 项工具](docs/actions.md)
+[v1.1.1 正式版](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.1) · [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/SHA256SUMS) · [English](docs/README.en.md) · [Windows 说明](windows/README.md) · [Mac 说明](使用说明.md) · [全部 71 项工具](docs/actions.md)
 
 ## Windows 上第一次使用
 
@@ -22,7 +22,7 @@
   <img src="docs/images/windows-folder.png" height="382" alt="选中文件夹后推荐分类、清单、查重和空间统计">
 </p>
 
-前两张图来自[同一次系统右键调用](https://github.com/SupeR1cee/RiceClick/actions/runs/52922189887)，第三张展示选择文件夹时的操作。测试环境为 Windows Server 2025 x64。系统负责显示第一层菜单，RiceClick 根据所选内容提供下一步操作。不同 Windows 版本的菜单、文字和图标位置会有差异。
+前两张图来自[同一次系统右键调用](https://github.com/SupeR1cee/RiceClick/actions/runs/52925924683)，第三张展示选择文件夹时的操作。测试环境为 Windows Server 2025 x64。系统负责显示第一层菜单，RiceClick 根据所选内容提供下一步操作。不同 Windows 版本的菜单、文字和图标位置会有差异。
 
 <details>
 <summary>查看 Windows 工作台和右键设置</summary>
@@ -51,7 +51,23 @@ macOS 14 及以上，Apple 芯片与 Intel 共用一个安装包。打开 DMG，
 - **用一句话处理**　输入「把封面转成 JPG，宽度 900，再压到 500 KB」。常见要求可在本机识别。按 Windows 的 Ctrl + Enter 或 Mac 的 ⌘ + 回车，检查步骤和保存位置后再执行。
 - **保存常用动作**　从 10 个[内置组合](examples/)开始，按需编排最多 12 步。可以顺序使用上一步的结果，也可以让每项操作分别使用原件。导出前请检查自定义文字。
 - **界面设置**　左下角切换中英文，在「通用设置」调整毛玻璃、保存位置和推荐。系统的菜单样式由操作系统控制。
+- **更新提醒**　默认在打开主窗口时查询 GitHub 正式版。有适合当前系统的新版时，直接列出版本号和改动。可选「查看下载」或「稍后提醒」。在「关于与更新」可随时手动检查或关闭启动检查。
 - **可选 AI**　71 项本机工具不需要密钥，已包含处理程序。模型设置提供 18 个服务预设、3 个自定义位置和 6 种协议。填写所选服务的实际地址和模型，发送前核对内容与费用。
+
+<details>
+<summary>查看更新提醒和设置界面示例</summary>
+
+提醒窗使用示例版本说明。已有旧版的用户需要先安装一次 v1.1.1。之后，在支持的系统上打开主窗口时，会检查是否有新的正式版。
+
+<p>
+  <img src="docs/images/mac-update-example.png" width="48%" alt="Mac 更新提醒示例">
+  <img src="docs/images/windows-update-example.png" width="48%" alt="Windows 更新提醒示例">
+</p>
+<p>
+  <img src="docs/images/mac-about.png" width="48%" alt="Mac 关于与更新">
+  <img src="docs/images/windows-about.png" width="48%" alt="Windows 关于与更新">
+</p>
+</details>
 
 请人工检查自动遮挡、文字识别、字幕和 AI 回答。受保护的音乐平台专用下载格式会提示并跳过。
 

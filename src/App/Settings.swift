@@ -126,6 +126,10 @@ struct SettingsView: View {
         .background(RiceBackdrop())
         .environment(\.locale, Locale(identifier: store.language == "zh" ? "zh_CN" : "en"))
         .onChange(of: store.language) { _, _ in App.shared.buildMenuBar() }
+        .sheet(item: $store.updateNotice) { update in UpdateNotice(update: update) }
+        .onChange(of: store.busy) { _, busy in
+            if !busy { Updates.presentIfReady(store) }
+        }
         .onDrop(of: ["public.file-url"], isTargeted: nil) { items in
             let group = DispatchGroup()
             let array = URLBag()
@@ -440,23 +444,18 @@ struct SettingsView: View {
                         "RiceBox 旗下工具 · SupeR1cee · 米饭是菜厂 · MIT 开源",
                         "A RiceBox tool · SupeR1cee · MIT license"))
                 Divider()
-                SmallHelp(
-                    l(
-                        "GitHub 发布仓库，可填 owner/repo。未配置时不联网检查。",
-                        "Use owner/repo for a GitHub release repository. If blank, no checks are sent."))
-                TextField("SupeR1cee/RiceClick", text: $store.repo).textFieldStyle(.roundedBorder)
-                    .onChange(of: store.repo) { _, _ in
-                        store.updateURL = nil
-                        store.checkStatus = ""
+                Toggle(l("打开应用时自动检查更新", "Check for updates on launch"), isOn: $store.autoCheck)
+                    .onChange(of: store.autoCheck) { _, on in
+                        if on { Updates.check(store, automatic: true) }
                     }
-                Toggle(l("打开时每天最多检查一次更新", "Check once daily on launch"), isOn: $store.autoCheck)
-                    .disabled(!Updates.valid(store.repo))
-                HStack {
+                SmallHelp(l(
+                    "仅向 GitHub 查询正式版本和更新说明，不会自动安装。",
+                    "Uses GitHub to check stable releases and notes. Installation is manual."))
+                HStack(spacing: 12) {
                     Button(l("检查更新", "Check now")) { Updates.check(store) }
-                        .disabled(!Updates.valid(store.repo))
-                    if let url = store.updateURL { Link(l("查看发布页", "View release"), destination: url) }
+                        .controlSize(.large).disabled(store.updateStatus == .checking)
+                    SmallHelp(store.updateStatus.message)
                 }
-                if !store.checkStatus.isEmpty { SmallHelp(store.checkStatus) }
             }
             GroupPanel {
                 Button(l("查看使用说明", "Open user guide")) {

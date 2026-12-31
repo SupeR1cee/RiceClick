@@ -1,10 +1,12 @@
-RiceClick 米粒右键 1.1.0  |  macOS 14+  |  Apple Silicon + Intel
+RiceClick 米粒右键 1.1.1  |  macOS 14+  |  Apple Silicon + Intel
 
 将 RiceClick 拖入 Applications。打开应用，在左下角选语言，在工作台点「选择文件」或拖入图片。也可在访达右键选择「服务」里的 RiceClick 米粒右键。
+打开主窗口时默认从 GitHub 检查新版本，可在「关于与更新」关闭。不会自动安装。
 本地功能无需 API Key，不改动原文件。首次处理建议先用没有敏感内容的样例。
 如果已装在个人应用程序目录，请只保留一个正在使用的版本，以免出现重复入口。
 如果系统提示无法验证开发者，请使用经验证的公证版本或从已核对的源码本地构建。请保持系统安全设置。
 
 Drag RiceClick into Applications. Open it and select English at bottom left. Click Choose files or use RiceClick Actions under Finder → Services.
+On launch, the main window checks public GitHub releases. Turn this off under About & Updates. Updates are installed manually.
 Local tools need no account or API key. Results go into a new folder. Keep one active copy of the app to avoid duplicate menu entries.
 If macOS cannot verify the developer, use a trusted notarized build or build locally from reviewed source. Keep system protections enabled.

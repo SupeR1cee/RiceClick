@@ -20,7 +20,6 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenuBar()
         NSApp.servicesProvider = self
-        Updates.check(store, automatic: true)
     }
     func buildMenuBar() {
         let bar = NSMenu()
@@ -52,7 +51,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = bar
     }
     @objc func openSettings() { settings(.general) }
-    func settings(_ page: Page) {
+    func settings(_ page: Page, reopened: Bool = false) {
+        let shouldCheck = reopened || preferences?.isVisible != true
         store.page = page
         if preferences == nil {
             let w = NSWindow(
@@ -76,9 +76,18 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.regular)
         activate()
         preferences?.makeKeyAndOrderFront(nil)
+        if shouldCheck {
+            store.pendingRelease = nil
+            Updates.check(store, automatic: true)
+        }
+    }
+    func windowDidEndSheet(_ notification: Notification) {
+        DispatchQueue.main.async { Updates.presentIfReady(self.store) }
     }
     func windowWillClose(_ n: Notification) {
         if n.object as? NSWindow === preferences {
+            store.updateNotice = nil
+            store.pendingRelease = nil
             preferences = nil
             NSApp.setActivationPolicy(.accessory)
         }
@@ -94,7 +103,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func showOnLaunch() {
         let n = serial
         Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { _ in
-            if self.serial == n && !self.store.busy { self.settings(self.store.page) }
+            if self.serial == n && !self.store.busy { self.settings(self.store.page, reopened: true) }
         }
     }
     func applicationOpenUntitledFile(_ sender: NSApplication) -> Bool {

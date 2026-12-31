@@ -17,7 +17,7 @@ assert (
     info["CFBundleShortVersionString"]
     == plistlib.loads(Path("src/Info.plist").read_bytes())["CFBundleShortVersionString"]
 )
-assert not plistlib.loads(Path("src/Info.plist").read_bytes())["RiceRepository"]
+assert "RiceRepository" not in info
 assert (contents / "Resources/Mascot.png").read_bytes() == Path("src/assets/Mascot.png").read_bytes()
 assert (contents / "Resources/RiceClickApp.icns").read_bytes() == Path("src/assets/RiceBox.icns").read_bytes()
 for document in ("Guide.txt", "使用说明.txt", "licenses/README.txt"):

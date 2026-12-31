@@ -46,7 +46,9 @@ Use macOS 14+ and Apple Command Line Tools. The initial build downloads dependen
 
 Use a separate Git repository containing only the intended source files. Review its status and ensure the version in src/Info.plist matches the local vX.Y.Z tag. Run ./scripts/package.sh from a clean checkout after a successful universal build and test. It creates a disk image, a Git source archive, the matching media sources, release notes and SHA-256 manifest in dist/RiceClick-X.Y.Z. An optional first argument selects a new output directory. The packaging script does not upload anything.
 
-RICE_REPOSITORY optionally sets a default public owner/repo in the output bundle. Leaving it unset keeps the repository field blank. Automatic checks remain opt-in. Never place credentials in this field. No remote or GitHub credentials are needed to build or test.
+Both apps check the stable GitHub release for SupeR1cee/RiceClick. Update the localized bullet lists in the “这次更新” and “What's new” sections of docs/RELEASE.md. Use those notes for the GitHub release body. Run `python3 scripts/release-info.py <output-folder>` to generate the matching RiceClick-update.json fallback. Upload it alongside the two tested installers. Include all files in the final SHA256SUMS. Keep the compact tag format vX.Y.Z and the platform suffixes -Windows-x64.zip and -macOS-universal.dmg. Use the matching repository if publishing a fork.
+
+The optional release prompt uses the official release page. It does not download an installer. GitHub credentials are unnecessary to build or launch either app.
 
 ## Optional Developer ID signing and notarization on macOS
 

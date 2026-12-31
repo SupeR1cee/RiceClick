@@ -36,6 +36,17 @@
                     try capture(
                         "settings-" + language + "-" + String(page.rawValue), SettingsView(store: model))
                 }
+                let announcement = OfficialRelease(tag: "v1.1.1", body: """
+                    ## 这次更新
+                    - 打开应用时自动检查新版本，显示版本号和更新内容。
+                    - Mac 新增工作台，常用工具可以直接点开。
+                    - 工作台和设置加入毛玻璃效果，左下角可切换中英文。
+                    ## What's new
+                    - See new versions and changes when you open RiceClick.
+                    - Access six favorite tools from Home.
+                    - Switch languages and adjust the frosted background.
+                    """)
+                try capture("update-" + language, UpdateNotice(update: announcement, installed: "1.1.0"), width: 492, height: 395)
                 let sample = DraftBox(exampleRecipes[0])
                 try capture(
                     "composer-" + language,

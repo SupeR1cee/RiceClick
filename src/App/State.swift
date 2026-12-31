@@ -29,7 +29,7 @@ let defaults: UserDefaults = {
     }
     return prefs
 }()
-let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.0"
+let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.1"
 var english: Bool {
     if let value = defaults.string(forKey: "locale") { return value == "en" }
     return !(Locale.preferredLanguages.first?.hasPrefix("zh") ?? true)
@@ -218,12 +218,11 @@ final class Store: ObservableObject {
     @Published var folderName = defaults.string(forKey: "folderName") ?? "" {
         didSet { defaults.set(folderName, forKey: "folderName") }
     }
-    @Published var repo =
-        defaults.string(forKey: "repository")
-        ?? (Bundle.main.infoDictionary?["RiceRepository"] as? String ?? "")
-    { didSet { defaults.set(repo, forKey: "repository") } }
-    @Published var autoCheck = defaults.bool(forKey: "optInCheck") {
-        didSet { defaults.set(autoCheck, forKey: "optInCheck") }
+    @Published var autoCheck = defaults.object(forKey: "optInCheck") as? Bool ?? true {
+        didSet {
+            defaults.set(autoCheck, forKey: "optInCheck")
+            if !autoCheck { pendingRelease = nil }
+        }
     }
     @Published var hidden = Set(defaults.stringArray(forKey: "hiddenTools") ?? []) {
         didSet { defaults.set(Array(hidden), forKey: "hiddenTools") }
@@ -237,8 +236,9 @@ final class Store: ObservableObject {
     @Published var modelIndex = min(max(0, defaults.integer(forKey: "model")), Profile.presets.count - 1) {
         didSet { defaults.set(modelIndex, forKey: "model") }
     }
-    @Published var checkStatus: String = ""
-    @Published var updateURL: URL?
+    @Published var updateStatus: UpdateStatus = .idle
+    @Published var updateNotice: OfficialRelease?
+    var pendingRelease: OfficialRelease?
     @Published var busy = false
     init() {
         history = Self.read([Record].self, "recent") ?? []

@@ -2,7 +2,7 @@
 
 Select files in Explorer or Finder and open RiceClick from the context menu. A single recipe can resize and compress a set of images, number the results and create a matching Excel inventory. Each run saves to a new folder and keeps the originals in place.
 
-**[Windows x64 ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-Windows-x64.zip)** · **[Universal Mac DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-macOS-universal.dmg)** · [v1.1.0 release](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.0) · [Checksums](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/SHA256SUMS) · [简体中文](../README.md)
+**[Windows x64 ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-Windows-x64.zip)** · **[Universal Mac DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-macOS-universal.dmg)** · [v1.1.1 release](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.1) · [Checksums](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/SHA256SUMS) · [简体中文](../README.md)
 
 ## First launch
 
@@ -18,6 +18,7 @@ Switch language in the bottom left, drag in a picture and choose **Describe a ta
 
 - [71 local actions](actions.md) include image conversion, offline transcription, OCR, PDF processing, audio and video checks, batch naming and filing. Python and FFmpeg are bundled.
 - Start with [10 examples](../examples/) or combine up to 12 steps. Apply steps to previous results or use the original inputs independently.
+- On launch, Home checks the official GitHub release in the background. A newer compatible version shows changes and a download link. You can defer it or turn off launch checks under About & Updates. The app never installs updates itself.
 - Optional AI uses your selected model or local endpoint. Review the destination, material and possible costs before sending. Verify redactions, OCR and transcripts by hand. Protected music formats are skipped.
 
 [Build](BUILD.md) · [Privacy](../PRIVACY.md) · [Security](../SECURITY.md) · [Changes](../CHANGELOG.md) · [Mac notices](../THIRD_PARTY.md) · [Windows notices](../windows/THIRD_PARTY.md)
