@@ -1,4 +1,4 @@
-"""RiceClick Windows entry. No implicit remote calls."""
+"""RiceClick Windows entry. An update check only runs when the main window is opened."""
 
 import os
 import sys
@@ -23,6 +23,7 @@ from PySide6.QtCore import QLocale, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 from tasks import safe
+from updates import VERSION
 
 
 def start():
@@ -51,7 +52,7 @@ def start():
 
                 output = Path(d) / "proof"
                 output.mkdir()
-                for page in [0, 4, 6]:
+                for page in [0, 4, 6, 7]:
                     win.go(page)
                     app.processEvents()
                     assert win.grab().save(str(output / f"window-{page}.png"))
@@ -67,7 +68,7 @@ def start():
                 info = dict(
                     OS=platform.platform(),
                     qt=app.platformName(),
-                    version="1.1.0",
+                    version=VERSION,
                     exec=Path(sys.executable).name,
                 )
                 (output / "environment.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
@@ -82,6 +83,7 @@ def start():
     state = Settings(lang=lang)
     files = launch_files(sys.argv[1:])
     w = Client(state)
+    w.check_on_show = True
     if not files:
         w.show()
     else:

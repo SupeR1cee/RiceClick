@@ -9,16 +9,13 @@ import statistics
 import subprocess
 import tempfile
 import time
-import urllib.request
 import zipfile
 from ctypes import wintypes as w
 from pathlib import Path
 
 MIB = 1024 * 1024
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "RiceClick-1.1.0-Windows-x64.zip"
-EXPECTED = "f468c649c72af1ae1caf2bd8df565174922fdc505e24da09700da7ec4e7b160d"
-LINK = "https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/" + NAME
+NAME = "RiceClick-1.1.1-Windows-x64.zip"
 
 
 class Counters(c.Structure):
@@ -133,13 +130,11 @@ def profile():
         raise SystemExit("Use 64-bit Python on Windows x64")
     with tempfile.TemporaryDirectory(prefix="RiceClick-size-") as tmp:
         folder = Path(tmp)
-        archive = ROOT / ".work/measured" / NAME
-        if not archive.is_file():
-            archive = folder / NAME
-            urllib.request.urlretrieve(LINK, archive)
+        archive = ROOT / "dist/RiceClick-1.1.1" / NAME
         with archive.open("rb") as source:
-            if hashlib.file_digest(source, "sha256").hexdigest() != EXPECTED:
-                raise ValueError("Release ZIP digest mismatch")
+            checksum = hashlib.file_digest(source, "sha256").hexdigest()
+        if checksum != archive.with_suffix(".sha256").read_text("ascii").strip():
+            raise ValueError("The ZIP changed after verification")
         with zipfile.ZipFile(archive) as z:
             expanded = sum(i.file_size for i in z.infolist())
             z.extractall(folder)
@@ -151,9 +146,9 @@ def profile():
         sample = folder / "sample.png"
         sample.write_bytes((app / "app/assets/Mascot.png").read_bytes())
         report = [
-            "## RiceClick 1.1.0 · Windows x64 memory",
+            "## RiceClick 1.1.1 · Windows x64 memory",
             f"**{platform.platform()}**. ZIP {archive.stat().st_size:,} bytes. Unpacked {expanded:,} bytes.",
-            f"Tested ZIP SHA-256: `{EXPECTED}`",
+            f"Tested ZIP SHA-256: `{checksum}`",
             "",
             "Medians of 41 samples per session, 100 ms apart, starting two seconds after the requested window appeared. Peak is measured from process start, including shared pages. Private WS excludes shared pages. Commit is a separate counter.",
             "",
