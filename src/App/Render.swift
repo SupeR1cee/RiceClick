@@ -41,7 +41,8 @@
                     "composer-" + language,
                     Composer(
                         box: sample, intro: "", stats: "4 × png · 8.2 MB",
-                        suggestions: [Step("jpg"), Step("ocr")]), width: 425, height: 462)
+                        suggestions: [Step("jpg"), Step("ocr")],
+                        example: SelectionInfo(["/example/cover.png"]).example), width: 425, height: 462)
                 try capture(
                     "preview-" + language,
                     PlanReview(

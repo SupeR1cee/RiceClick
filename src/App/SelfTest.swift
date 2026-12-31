@@ -35,6 +35,32 @@ enum SelfTest {
                 precondition(expect.isEmpty, q)
             }
         }
+        precondition(SelectionInfo.formatSize(1_639_215 + 1_329_296) == "2.8 MB")
+        precondition(SelectionInfo.formatSize(1024) == "1.0 KB" && SelectionInfo.formatSize(0) == "0 B")
+        let sampleSets: [(SelectionInfo, String)] = [
+            (sample, "jpg"), (v, "inspect"),
+            (SelectionInfo(["/example/v.m4a"]), "mp3"),
+            (SelectionInfo(["/example/review.pdf"]), "extract"),
+            (SelectionInfo(["/example/1.pdf", "/example/2.pdf"]), "merge"),
+            (SelectionInfo(["/example/tab.csv"]), "xlsx"),
+            (SelectionInfo(["/example/memo.txt"]), "extract"),
+            (SelectionInfo(["/example/a.txt", "/example/b.png"]), "list"),
+            (SelectionInfo([FileManager.default.temporaryDirectory.path]), "dupes"),
+        ]
+        let currentLanguage = defaults.string(forKey: "locale")
+        for locale in ["zh", "en"] {
+            defaults.set(locale, forKey: "locale")
+            for (selection, first) in sampleSets {
+                guard case .plan(let recipe) = localPlan(selection.example, selection),
+                    recipe.steps.first?.op == first
+                else { throw Problem("Local placeholder: " + selection.example) }
+            }
+        }
+        if let lang = currentLanguage {
+            defaults.set(lang, forKey: "locale")
+        } else {
+            defaults.removeObject(forKey: "locale")
+        }
         let output = try worker(["mode": "catalog"])
         precondition(output["count"] as? Int == list.count)
         let fake = NSPasteboard.withUniqueName()

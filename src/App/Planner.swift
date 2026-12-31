@@ -57,6 +57,36 @@ struct SelectionInfo {
         if r.sequence { return r.steps.first.map { supports($0.op) } ?? false }
         return r.steps.allSatisfy { supports($0.op) }
     }
+    // The placeholder is a working local request, even with no API key installed.
+    var example: String {
+        if folders { return l("查找重复文件。", "Find duplicates.") }
+        func only(_ type: String) -> Bool {
+            !formats.isEmpty && formats.isSubset(of: Set(catalog.types[type] ?? []))
+        }
+        if only("image") {
+            return l("把封面转成 JPG，宽度 900，再压到 500 KB。", "Convert to JPG, width 900, compress to 500 KB.")
+        }
+        if only("audio") { return l("转成 MP3。", "Convert to MP3") }
+        if only("media") { return l("检查媒体参数和音轨。", "Inspect media and audio tracks.") }
+        if only("pdf") {
+            return paths.count > 1 ? l("合并 PDF。", "Merge PDFs.") : l("提取 PDF 文字。", "Extract PDF text.")
+        }
+        if only("table") { return l("合并表格。", "Merge spreadsheets.") }
+        if only("doc") { return l("提取文字。", "Extract text.") }
+        return l("生成文件清单。", "Create a file list.")
+    }
+    // Keep this consistent with fmt_size in the worker and the byte limits it enforces.
+    static func formatSize(_ bytes: Int64) -> String {
+        var n = Double(bytes)
+        if bytes < 1024 { return "\(bytes) B" }
+        for unit in ["KB", "MB", "GB", "TB"] {
+            n /= 1024
+            if n < 1024 || unit == "TB" {
+                return String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), n) + " " + unit
+            }
+        }
+        return "\(bytes) B"
+    }
     var suggestions: [Step] {
         var keys = [String]()
         if folders { keys += ["sort", "dupes", "sizes", "list"] }
@@ -91,7 +121,8 @@ func localPlan(_ raw: String, _ sel: SelectionInfo) -> Proposal? {
                 "Which target? Try 500 KB for images, 20 MB for video, or ZIP for an archive."))
     }
     if [
-        "检查视频", "检查音轨", "检查视频参数", "检查视频有没有声音", "inspect", "checkaudio", "checkvideoforaudio", "检查音频",
+        "检查视频", "检查音轨", "检查视频参数", "检查媒体参数和音轨", "检查视频参数和音轨", "inspectmediaandaudiotracks", "检查视频有没有声音",
+        "inspect", "checkaudio", "checkvideoforaudio", "检查音频",
         "检查媒体参数", "inspectmedia",
     ]
     .contains(s) {

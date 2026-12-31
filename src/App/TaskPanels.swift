@@ -290,6 +290,7 @@ struct Composer: View {
     var intro: String
     var stats: String
     var suggestions: [Step]
+    var example: String
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 8) {
@@ -306,12 +307,8 @@ struct Composer: View {
                 }
                 ZStack(alignment: .topLeading) {
                     if box.question.isEmpty {
-                        Text(
-                            l(
-                                "把封面转成 JPG，宽度 900，再压到 500 KB。",
-                                "Convert to JPG, width 900, compress to 500 KB.")
-                        )
-                        .foregroundStyle(.tertiary).padding(.horizontal, 10).padding(.vertical, 7)
+                        Text(intro.isEmpty ? example : l("请补充具体要求。", "Add the missing details."))
+                            .foregroundStyle(.tertiary).padding(.horizontal, 10).padding(.vertical, 7)
                     }
                     TextEditor(text: $box.question).font(.system(size: 13)).scrollContentBackground(.hidden)
                         .padding(5).focused($focus)

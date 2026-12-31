@@ -160,17 +160,20 @@ extension App {
     }
     func prompt(_ info: SelectionInfo, initial: String = "") throws {
         let box = DraftBox(Recipe([]))
-        let formats = Dictionary(grouping: info.paths, by: formatLabel)
-            .map { "\($0.value.count) × \($0.key)" }.sorted().prefix(4).joined(separator: " · ")
-        let size = info.paths
-            .compactMap { p in
-                (try? URL(fileURLWithPath: p).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+        let formatList = Dictionary(grouping: info.paths, by: formatLabel)
+            .map { "\($0.value.count) × \($0.key)" }.sorted()
+        let formats = formatList.joined(separator: " · ")
+        var label = formatList.prefix(4).joined(separator: " · ")
+        if formatList.count > 4 { label += " +\(formatList.count-4)" }
+        if !info.folders {
+            let sizes = Set(info.paths)
+                .compactMap { p in
+                    (try? URL(fileURLWithPath: p).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+                }
+            if sizes.count == Set(info.paths).count {
+                label += " · " + SelectionInfo.formatSize(sizes.reduce(Int64(0)) { $0 + Int64($1) })
             }
-            .reduce(0, +)
-        var label =
-            String(formats)
-            + (info.folders
-                ? "" : " · " + ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+        }
         var proposed = store.suggestions ? info.suggestions : []
         if store.suggestions && !info.folders && info.supports("inspect") && info.paths.count <= 8 {
             do {
@@ -191,7 +194,9 @@ extension App {
             guard
                 SheetHost.shared.show(
                     l("一句话处理", "Describe a task"),
-                    Composer(box: box, intro: intro, stats: label, suggestions: proposed), w: 425,
+                    Composer(
+                        box: box, intro: intro, stats: label, suggestions: proposed, example: info.example),
+                    w: 425,
                     h: intro.isEmpty ? 462 : 528)
             else { return }
             if box.mode == 1, let t = box.draft.steps.first?.tool {
