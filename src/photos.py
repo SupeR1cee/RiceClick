@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from catalog import IMAGE
-from common import dims, ext, fail, native, parts
+from common import PORTABLE, dims, ext, fail, native, parts
 
 warnings.filterwarnings("error", category=Image.DecompressionBombWarning)
 Image.MAX_IMAGE_PIXELS = 65000000
@@ -65,6 +65,15 @@ def compress(im, kb, target):
 
 
 def font(size):
+    if PORTABLE:
+        from win_backend import font_paths
+
+        for f in font_paths():
+            if f.is_file():
+                try:
+                    return ImageFont.truetype(str(f), max(7, int(size)))
+                except OSError:
+                    continue
     for path in [
         "/System/Library/Fonts/STHeiti Medium.ttc",
         "/System/Library/Fonts/Hiragino Sans GB.ttc",

@@ -8,6 +8,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -15,7 +16,51 @@ from pathlib import Path
 from catalog import DOC, IMAGE, SPECS, TYPES
 
 HERE = Path(__file__).resolve().parent
-BIN = HERE.parent / "MacOS"
+PORTABLE = os.name == "nt" or os.environ.get("RICE_TEST_WINDOWS_BACKEND") == "yes"
+BIN = HERE.parent / ("tools" if PORTABLE else "MacOS")
+cancel_event = threading.Event()
+
+
+def check_cancel():
+    if cancel_event.is_set():
+        raise Cancelled()
+
+
+def link_like(p):
+    if p.is_symlink():
+        return True
+    if os.name == "nt" and p.exists():
+        return bool(getattr(p.lstat(), "st_file_attributes", 0) & 0x400)
+    return False
+
+
+def invalid_windows_name(name):
+    # Windows recognizes DOS device names even when they have an extension.
+    head = str(name).partition(".")[0].rstrip(" ").upper()
+    return (
+        not name
+        or name in (".", "..")
+        or name[-1] in ". "
+        or bool(re.search(r'[\x00-\x1f/\\:*?"<>|]', name))
+        or head in {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+        or bool(re.fullmatch(r"(?:COM|LPT)[0-9¹²³]", head))
+    )
+
+
+def allow_root(p):
+    if not PORTABLE:
+        return
+    if os.name == "nt":
+        if not re.fullmatch(r"[A-Za-z]:", p.drive):
+            fail("请先复制到本地磁盘。", "Select a local drive.")
+        if any(invalid_windows_name(part) for part in p.parts[1:]):
+            fail("路径中有 Windows 不支持的名称", "Invalid Windows path")
+        if any(link_like(d) for d in (p, *p.parents)):
+            fail("不处理链接或联接目录", "Links and junctions are skipped")
+    elif not p.is_absolute() or p.is_symlink():
+        fail("请选择本地路径", "Choose a local path")
+
+
 SERVICES = json.loads((HERE / "music.json").read_text())
 SPECIAL = {x: k for k, arr in SERVICES.items() for x in arr}
 MAX_FILES = 5000
@@ -72,7 +117,10 @@ def same(p):
 
 def clean(name, default="file"):
     name = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|\u202a-\u202e\u2066-\u2069]', "_", str(name)).strip(" .")
-    return name.encode("utf8")[:190].decode("utf8", "ignore") or default
+    result = name.encode("utf8")[:190].decode("utf8", "ignore").rstrip(" .") or default
+    if PORTABLE and result and invalid_windows_name(result):
+        result = "_" + result
+    return result
 
 
 def natural(p):
@@ -127,6 +175,7 @@ def uniq(p):
 
 
 def progress(index, count, detail):
+    check_cancel()
     msg = json.dumps({"done": index, "total": max(count, 1), "detail": str(detail)[:250]}, ensure_ascii=False)
     print("RICE:" + msg, file=sys.stderr, flush=True)
 
@@ -142,6 +191,10 @@ def cancelled(*_):
 
 def cmd(args, timeout=180, stderr=False, watch=None):
     # Keep output bounded while reporting timecodes from long local media jobs.
+    if PORTABLE:
+        from win_backend import run_local
+
+        return run_local(args, timeout, stderr, watch)
     if watch:
         import threading
 
@@ -211,6 +264,10 @@ def cmd(args, timeout=180, stderr=False, watch=None):
 
 
 def binary(name):
+    if PORTABLE:
+        from win_backend import tool_path
+
+        return tool_path(name)
     exe = BIN / name
     if exe.is_file():
         return exe
@@ -223,6 +280,10 @@ def binary(name):
 
 
 def native(p, mode, *extra, timeout=150):
+    if PORTABLE:
+        from win_backend import native_op
+
+        return native_op(p, mode, *extra)
     return json.loads(cmd([binary("RiceVision"), mode, p, *extra], timeout))
 
 
@@ -237,6 +298,7 @@ def scheme(p):
 
 def inside_path(v):
     p = Path(v)
+    allow_root(p)
     if not p.is_absolute() or p.is_symlink() or ".." in p.parts or not p.exists():
         fail("请重选原件，暂不读取符号链接。", "Select the originals. Symbolic links are skipped.")
     return p
@@ -264,7 +326,7 @@ class Selection:
             return st
 
         def add(p, rel):
-            if p.is_symlink() or not p.is_file() or p in seen:
+            if link_like(p) or not p.is_file() or p in seen:
                 return
             seen.add(p)
             self.rel[p] = rel
@@ -298,7 +360,7 @@ class Selection:
 
             for root, dirs, files in os.walk(path, followlinks=False, onerror=abort):
                 folder = Path(root)
-                if folder.is_symlink():
+                if link_like(folder):
                     dirs.clear()
                     continue
                 relative = prefix / folder.relative_to(path)
@@ -314,7 +376,7 @@ class Selection:
                         for n in dirs
                         if not n.startswith((".", "RiceBox-", "RiceClick-"))
                         and ext(Path(n)) not in SKIP_PACKAGES
-                        and not (folder / n).is_symlink()
+                        and not link_like(folder / n)
                     ],
                     key=natural,
                 )

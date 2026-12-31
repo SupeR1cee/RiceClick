@@ -15,11 +15,13 @@ from catalog import IMAGE, PLAIN, TABLE
 from common import (
     MAX_FILES,
     MAX_PAGES,
+    PORTABLE,
     SKIP_PACKAGES,
     clean,
     cmd,
     ext,
     fail,
+    invalid_windows_name,
     native,
     parts,
     pos,
@@ -95,6 +97,12 @@ def body(p):
             if size > 2000000:
                 fail("表格文本过长，请先拆分", "Table text too long. Split the file first.")
         return "\n".join(text)
+    if PORTABLE and e in ("doc", "rtf"):
+        if e == "doc":
+            fail("请先把旧版 .doc 另存为 .docx。", "Save legacy .doc as .docx first.")
+        from striprtf.striprtf import rtf_to_text
+
+        return rtf_to_text(p.read_bytes().decode("latin1"), errors="replace")
     if e in ["doc", "rtf"]:
         return cmd(["/usr/bin/textutil", "-convert", "txt", "-format", e, "-stdout", p]).decode("utf-8")
     if e not in PLAIN:
@@ -330,6 +338,9 @@ def unpack(p, dest):
             if (
                 not rel.parts
                 or rel.is_absolute()
+                or rel.drive
+                or rel.root
+                or (PORTABLE and any(invalid_windows_name(part) for part in rel.parts))
                 or ".." in rel.parts
                 or any(
                     part.startswith(".") and part not in (".DS_Store",) or ext(Path(part)) in SKIP_PACKAGES

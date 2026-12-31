@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 import tempfile
 from fractions import Fraction
 from functools import lru_cache
@@ -13,6 +14,7 @@ from catalog import TYPES
 from common import (
     AUDIO_REQUIRED,
     HERE,
+    PORTABLE,
     SPECIAL,
     binary,
     cmd,
@@ -32,6 +34,8 @@ INPUT = [
     "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,flv,mpeg,mpegts,mpegvideo,asf,aac,wav,mp3,flac,ogg,aiff,caf,amr,amrnb,amrwb,ac3,eac3,ape,wv,au,w64,dsf,mpc,mpc8,tak,tta,mp4,mp2",
 ]
 ENC = ["-c:v", "h264_videotoolbox", "-allow_sw", "1", "-pix_fmt", "yuv420p"]
+if PORTABLE and os.name == "nt":
+    ENC = ["-c:v", "libopenh264", "-pix_fmt", "yuv420p"]
 TO_AUDIO = {
     "mp3": ["-c:a", "libmp3lame", "-b:a", "192k"],
     "wav": ["-c:a", "pcm_s16le"],
@@ -191,6 +195,10 @@ def transcribe(p, language, prefix):
     model = HERE / "ggml-base-q5_1.bin"
     if HERE.name == "src":
         model = HERE.parent / ".work/speech" / model.name
+    if PORTABLE:
+        from win_backend import model_path
+
+        model = model_path("ggml-base-q5_1.bin")
     if not model.exists():
         fail("缺少离线语音模型", "Missing offline speech model")
     if probe(p)["duration"] > 10800:

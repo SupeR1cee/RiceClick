@@ -23,6 +23,7 @@ from common import (
     SKIP_PACKAGES,
     Cancelled,
     Selection,
+    allow_root,
     cancelled,
     clean,
     configure,
@@ -30,6 +31,7 @@ from common import (
     fail,
     fmt_size,
     inside_path,
+    link_like,
     natural,
     pos,
     progress,
@@ -73,7 +75,7 @@ def output_map(out):
 
 def bundle_stat(d):
     # History may only offer Trash on freshly generated, unchanged output folders.
-    if d.is_symlink() or not d.is_dir():
+    if link_like(d) or not d.is_dir():
         fail("找不到原输出目录", "Output directory unavailable")
     sig = hashlib.sha256()
     for root, dirs, files in os.walk(d, followlinks=False, onerror=lambda e: (_ for _ in ()).throw(e)):
@@ -83,7 +85,7 @@ def bundle_stat(d):
             p = parent / name
             if name == ".DS_Store" and not p.is_symlink() and p.is_file():
                 continue
-            if p.is_symlink():
+            if link_like(p):
                 fail("结果中含链接，不能自动撤销", "Links in output. Cannot undo automatically.")
             st = p.lstat()
             sig.update(
@@ -356,7 +358,8 @@ def preview(sel, steps, seq, render):
 
 
 def execute(sel, steps, seq, root, folderName, progressFn=progress):
-    if not root.is_dir() or root.is_symlink():
+    allow_root(root)
+    if not root.is_dir() or link_like(root):
         fail("请选择其他输出目录", "Choose another output folder")
     name = (
         "RiceClick-"
@@ -405,7 +408,7 @@ def execute(sel, steps, seq, root, folderName, progressFn=progress):
                 for j, p in enumerate(active):
                     tick(j)
                     media.notify = lambda t: media_progress(j, t)
-                    if p.is_symlink() or not p.is_file():
+                    if link_like(p) or not p.is_file():
                         fail("源文件已变化", "Source has changed")
                     target = compatible_output_path(stage, p, k, a, j, origins.get(p))
                     tmp = area / "item"
@@ -530,14 +533,15 @@ def suggested_copies(req, sel):
     if req["mode"] == "suggestPreview":
         return dict(msg="\n".join(preview), count=len(data))
     root = Path(req["parent"])
-    if not root.is_dir() or root.is_symlink():
+    allow_root(root)
+    if not root.is_dir() or link_like(root):
         fail("请选择其他输出目录", "Choose another output folder")
     with tempfile.TemporaryDirectory(prefix=".riceclick-", dir=root) as tmp:
         temp = Path(tmp)
         for i, (p, target) in enumerate(zip(sel.files, destinations)):
             progress(i, len(data), p.name)
             dest = temp / target
-            if p.is_symlink() or temp.resolve() not in dest.resolve().parents:
+            if link_like(p) or temp.resolve() not in dest.resolve().parents:
                 fail("无效的目标位置", "Invalid output path")
             dest.parent.mkdir(exist_ok=True)
             localcopy(p, dest)
