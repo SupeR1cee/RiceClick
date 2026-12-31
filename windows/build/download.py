@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".work" / "downloads"
 WD = ROOT / "windows"
 CACHE.mkdir(parents=True, exist_ok=True)
+# Mirrors must supply the same bytes. The digest in the lock file is always enforced.
+MIRRORS = {
+    "lame-3.100.tar.gz": "https://distfiles.macports.org/lame/lame-3.100.tar.gz",
+    "zlib.tar.gz": "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
+}
 
 
 def digest(p):
@@ -28,8 +33,8 @@ def fetch(record):
     tmp = p.with_suffix(p.suffix + ".download")
     for attempt in range(4):
         try:
-            mirror = "https://distfiles.macports.org/lame/lame-3.100.tar.gz"
-            url = mirror if attempt and record["file"] == "lame-3.100.tar.gz" else record["url"]
+            mirror = MIRRORS.get(record["file"])
+            url = mirror if attempt % 2 and mirror else record["url"]
             with urllib.request.urlopen(url, timeout=90) as src, tmp.open("wb") as f:
                 if not src.url.startswith("https://"):
                     raise ValueError("Unexpected download protocol")
