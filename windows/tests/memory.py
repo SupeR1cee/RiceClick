@@ -15,7 +15,7 @@ from pathlib import Path
 
 MIB = 1024 * 1024
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "RiceClick-1.1.1-Windows-x64.zip"
+NAME = "RiceClick-1.1.2-Windows-x64.zip"
 
 
 class Counters(c.Structure):
@@ -130,7 +130,7 @@ def profile():
         raise SystemExit("Use 64-bit Python on Windows x64")
     with tempfile.TemporaryDirectory(prefix="RiceClick-size-") as tmp:
         folder = Path(tmp)
-        archive = ROOT / "dist/RiceClick-1.1.1" / NAME
+        archive = ROOT / "dist/RiceClick-1.1.2" / NAME
         with archive.open("rb") as source:
             checksum = hashlib.file_digest(source, "sha256").hexdigest()
         if checksum != archive.with_suffix(".sha256").read_text("ascii").strip():
@@ -146,7 +146,7 @@ def profile():
         sample = folder / "sample.png"
         sample.write_bytes((app / "app/assets/Mascot.png").read_bytes())
         report = [
-            "## RiceClick 1.1.1 · Windows x64 memory",
+            "## RiceClick 1.1.2 · Windows x64 memory",
             f"**{platform.platform()}**. ZIP {archive.stat().st_size:,} bytes. Unpacked {expanded:,} bytes.",
             f"Tested ZIP SHA-256: `{checksum}`",
             "",

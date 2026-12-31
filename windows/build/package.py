@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from download import CACHE, ROOT, WD, digest, fetch_all, wheels
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 TITLE = "RiceClick"
 BUILD = ROOT / "build/windows"
 APP = BUILD / TITLE

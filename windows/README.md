@@ -15,7 +15,7 @@ Windows 版的 OCR、抠图和人脸识别使用本地模型。结果请人工�
 
 ## 更新提醒
 
-打开工作台时，RiceClick 默认在后台读取 SupeR1cee/RiceClick 的 GitHub 正式版本号和更新说明。出现适用的新版本时，弹窗会列出版本、改动和下载入口。选「稍后提醒」会在下次打开时再次检查。「查看下载」只打开对应的 GitHub 发布页面。可在「关于与更新」手动检查或关闭启动检查。右键处理文件时不会单独发起版本检查。检查更新不上传文件、路径或模型密钥。
+打开工作台时，RiceClick 默认在后台读取 SupeR1cee/RiceClick 的 GitHub 正式版本号和更新说明。如果最新发行版只包含 Mac 安装包，会在最近的正式版中查找 Windows x64 安装包。只在有适用的新版本时，弹窗会列出版本、改动和下载入口。选「稍后提醒」会在下次打开时再次检查。「查看下载」只打开对应的 GitHub 发布页面。可在「关于与更新」手动检查或关闭启动检查。右键处理文件时不会单独发起版本检查。检查更新不上传文件、路径或模型密钥。
 
 ## English
 
@@ -25,7 +25,7 @@ Use Choose files, drop onto the window or opt into Explorer integration under Ex
 
 Local actions work without a key. Review the address, material and any costs before optional AI requests. Double-check OCR, redactions and transcription. Protected music formats are skipped. Convert legacy .doc files to .docx first.
 
-On launch, the main window checks public GitHub release metadata in the background. A newer Windows version opens a prompt with changes. Choose View download to open its release page or Remind me later to defer to the next launch. Control this under About & updates. The check sends no local files, paths or model keys. Nothing installs automatically.
+On launch, the main window checks public GitHub release metadata in the background. A release for Mac alone is skipped. RiceClick looks for the latest compatible Windows x64 installer and shows its changes if a newer version is available. Choose View download to open its release page or Remind me later to defer to the next launch. Control this under About & updates. The check sends no local files, paths or model keys. Nothing installs automatically.
 
 ## Build
 

@@ -78,7 +78,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: RiceClick-Windows-verified
-          path: dist/RiceClick-1.1.1/RiceClick-1.1.1-Windows-x64.zip
+          path: dist/RiceClick-1.1.2/RiceClick-1.1.2-Windows-x64.zip
           compression-level: 0
           if-no-files-found: error
           retention-days: 2

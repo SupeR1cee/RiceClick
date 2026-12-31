@@ -13,10 +13,11 @@ from PySide6.QtCore import QObject, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton, QWidget
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 PROJECT = "SupeR1cee/RiceClick"
 REPO = "https://github.com/" + PROJECT
 API = "https://api.github.com/repos/" + PROJECT + "/releases/latest"
+HISTORY = "https://api.github.com/repos/" + PROJECT + "/releases?per_page=30"
 FEED = REPO + "/releases/latest/download/RiceClick-update.json"
 TAG = re.compile(r"v?([0-9]{1,7})\.([0-9]{1,7})\.([0-9]{1,7})")
 LIMIT = 1_000_000
@@ -48,6 +49,9 @@ def format_notes(body, en):
         line = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", line)
         line = re.sub(r"https?://\S+|<[^>]*>", "", line)
         line = re.sub(r"^(?:[-*+•]|[0-9]+[.)、])\s*", "", line)
+        if line.startswith(("[Mac]", "[macOS]")):
+            continue
+        line = line.removeprefix("[Windows]").lstrip()
         line = re.sub(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]", "", line)
         line = line.replace("`", "").replace("**", "").strip()
         if line and len(active) < 10:
@@ -75,28 +79,56 @@ class Release:
         return REPO + "/releases/tag/" + self.tag
 
 
-def read_release(payload, current=VERSION):
+def decode_payload(payload):
     if len(payload) > LIMIT:
         raise ValueError("Oversize release response")
-    obj = json.loads(payload)
+    return json.loads(payload)
+
+
+def release_info(obj):
     if not isinstance(obj, dict) or obj.get("draft") is not False or obj.get("prerelease") is not False:
         raise ValueError("Not a stable release")
     tag = obj.get("tag_name")
-    newer = number(tag) > number(current)
+    parts = number(tag)
     release = Release(tag, obj.get("body") or "")
     if not isinstance(release.body, str) or obj.get("html_url") != release.link:
         raise ValueError("Not an official RiceClick release")
-    if not newer:
+    if not isinstance(obj.get("assets"), list):
+        raise ValueError("No asset list")
+    prefix = "riceclick-" + release.version + "-windows-x64."
+    expected = {prefix + ext for ext in ("zip", "exe", "msi")}
+    matches = any(
+        isinstance(a, dict)
+        and isinstance(a.get("name"), str)
+        and a["name"].lower() in expected
+        and a.get("state", "uploaded") == "uploaded"
+        and ("size" not in a or (type(a["size"]) is int and a["size"] > 0))
+        for a in obj["assets"]
+    )
+    return parts, (release if matches else None)
+
+
+def best_release(items, current, ceiling):
+    """Use a numeric maximum. Never recommend a draft, another platform or a version above latest."""
+    if not isinstance(items, list):
+        raise ValueError("Invalid release list")
+    best, floor = None, number(current)
+    for item in items[:30]:
+        try:
+            parts, compatible = release_info(item)
+        except ValueError:
+            continue
+        if compatible and floor < parts <= ceiling:
+            best, floor = compatible, parts
+    return best
+
+
+def read_release(payload, current=VERSION):
+    obj = decode_payload(payload)
+    parts, match = release_info(obj)
+    if parts <= number(current):
         return None
-    names = [s.get("name") for s in obj.get("assets", []) if isinstance(s, dict)]
-    if not any(
-        isinstance(n, str)
-        and n.lower().startswith("riceclick-")
-        and n.lower().endswith(("-windows-x64.zip", "-windows-x64.exe", "-windows-x64.msi"))
-        for n in names
-    ):
-        raise ValueError("No Windows x64 download")
-    return release
+    return match or best_release(obj.get("previous_platform_releases", []), current, parts)
 
 
 def allowed_redirect(url):
@@ -123,28 +155,48 @@ class ReleaseRedirect(urllib.request.HTTPRedirectHandler):
     max_redirections = 3
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if req.full_url == API or not allowed_redirect(newurl):
+        if req.full_url in (API, HISTORY) or not allowed_redirect(newurl):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch_latest():
     opener = urllib.request.build_opener(ReleaseRedirect())
-    for url in (API, FEED):
+
+    def get(url):
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "RiceClick",
+                "Accept": "application/octet-stream" if url == FEED else "application/vnd.github+json",
+                "Cache-Control": "no-cache",
+            },
+        )
+        with opener.open(request, timeout=6) as response:
+            if response.status != 200:
+                raise OSError("Release request failed")
+            return decode_payload(response.read(LIMIT + 1))
+
+    other_platform = False
+    for source in (API, FEED):
         try:
-            request = urllib.request.Request(
-                url,
-                headers={
-                    "User-Agent": "RiceClick",
-                    "Accept": "application/vnd.github+json" if url == API else "application/octet-stream",
-                    "Cache-Control": "no-cache",
-                },
-            )
-            with opener.open(request, timeout=6) as response:
-                if response.status == 200:
-                    return read_release(response.read(LIMIT + 1))
-        except Exception:
+            obj = get(source)
+            ceiling, match = release_info(obj)
+            if ceiling <= number(VERSION):
+                return None
+            if match:
+                return match
+            # A valid Mac-only release is not a network failure. Find the most
+            # recent compatible Windows package for a user who skipped a release.
+            other_platform = True
+            records = get(HISTORY) if source == API else obj.get("previous_platform_releases", [])
+            candidate = best_release(records, VERSION, ceiling)
+            if candidate:
+                return candidate
+        except (OSError, ValueError, TypeError, RecursionError):
             continue
+    if other_platform:
+        return None
     raise OSError("Update information unavailable")
 
 

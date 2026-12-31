@@ -134,20 +134,24 @@ def update_tests(app, win):
 
     assert REPO == "https://github.com/SupeR1cee/RiceClick"
 
-    def fixture(tag="v1.1.1", **kwargs):
+    def fixture(tag="v" + VERSION, **kwargs):
         obj = dict(
             tag_name=tag,
             html_url=REPO + "/releases/tag/" + tag,
             draft=False,
             prerelease=False,
-            assets=[dict(name="RiceClick-1.1.1-Windows-x64.zip")],
-            body="## 这次更新\n- 打开应用时自动检查新版本，显示版本号和更新内容。\n- 图片、视频和文件夹可分别查看快捷菜单。\n- 工作台和设置加入毛玻璃效果，左下角可切换中英文。\n## What's new\n- Read release notes at launch.\n## Files\n- Ignore",
+            assets=[
+                dict(
+                    name="RiceClick-" + tag.removeprefix("v") + "-Windows-x64.zip", state="uploaded", size=100
+                )
+            ],
+            body="## 这次更新\n- [Mac] 修复标题栏透出桌面的问题。\n- 只提醒适合当前系统的正式版本。\n- 如果最新发布只适用于另一平台，会查找最近可用的安装包。\n## What's new\n- [Mac] Restore native title bars.\n- Only show compatible updates.\n## Files\n- Ignore",
         )
         obj.update(kwargs)
         return json.dumps(obj).encode()
 
-    sample = read_release(fixture(), "1.1.0")
-    assert sample and sample.version == "1.1.1"
+    sample = read_release(fixture(), "1.1.1")
+    assert sample and sample.version == VERSION
     assert read_release(fixture("v1.0.0")) is None and read_release(fixture("v" + VERSION)) is None
     assert read_release(fixture("v1.10.0"), "1.9.99").version == "1.10.0"
     for raw in (
@@ -159,12 +163,38 @@ def update_tests(app, win):
         fixture("v9.0.0", prerelease=True),
         fixture("v9.0.0", draft=True),
         fixture("v2.0.0", html_url="https://example.invalid/"),
-        fixture("v2.0.0", assets=[]),
-        fixture("v2.0.0", assets=[dict(name="RiceClick-2.0.0-macOS-universal.dmg")]),
+        fixture("v2.0.0", assets="invalid"),
     ):
         require_block(lambda: read_release(raw))
-    assert format_notes(sample.body, True) == ["Read release notes at launch."]
-    assert len(format_notes(sample.body, False)) == 3
+    assert format_notes(sample.body, True) == ["Only show compatible updates."]
+    assert format_notes(sample.body, False) == [
+        "只提醒适合当前系统的正式版本。",
+        "如果最新发布只适用于另一平台，会查找最近可用的安装包。",
+    ]
+    assert format_notes("- [Mac] A\n- [Windows] B", True) == ["B"]
+    foreign = dict(name="RiceClick-2.0.0-macOS-universal.dmg")
+    for assets in (
+        [],
+        [foreign],
+        [dict(name="RiceClick-1.9.0-Windows-x64.zip")],
+        [dict(name="RiceClick-2.0.0-Windows-arm64.zip")],
+        [dict(name="RiceClick-2.0.0-Windows-x64.zip", state="starter")],
+        [dict(name="RiceClick-2.0.0-Windows-x64.zip", size=0)],
+    ):
+        assert read_release(fixture("v2.0.0", assets=assets)) is None
+    other = fixture("v2.0.0", assets=[foreign])
+    available = [
+        json.loads(fixture("v1.9.0")),
+        json.loads(fixture("v1.11.0")),
+        json.loads(other),
+        json.loads(fixture("v3.1.0")),
+        json.loads(fixture("v1.12.0", draft=True)),
+        json.loads(fixture("v1.14.1", prerelease=True)),
+        {"tag_name": "fake"},
+    ]
+    feed = fixture("v2.0.0", assets=[foreign], previous_platform_releases=available)
+    assert read_release(feed).version == "1.11.0"
+    assert read_release(feed, current="1.11.0") is None
     assert format_notes("## 更新内容\n- **图像** [下载](https://example.invalid/)", False) == ["图像 下载"]
     assert allowed_redirect(REPO + "/releases/download/v1.1.1/RiceClick-update.json")
     for bad in [
@@ -179,6 +209,9 @@ def update_tests(app, win):
     class Response:
         status = 200
 
+        def __init__(self, raw=fixture("v1.3.1")):
+            self.raw = raw
+
         def __enter__(self):
             return self
 
@@ -186,7 +219,7 @@ def update_tests(app, win):
             pass
 
         def read(self, size):
-            return fixture("v1.3.1")
+            return self.raw[:size]
 
     with patch("urllib.request.build_opener") as factory:
         fake = factory.return_value
@@ -195,9 +228,23 @@ def update_tests(app, win):
         calls = [r.args[0] for r in fake.open.call_args_list]
         assert [req.full_url for req in calls] == [API, FEED]
         assert all(req.data is None and not req.has_header("Authorization") for req in calls)
+    for replies, expected in (
+        ([Response(other), Response(json.dumps(available).encode())], "1.11.0"),
+        ([Response(other), Response(b"[]"), Response(other)], None),
+        ([Response(other), OSError(), OSError()], None),
+        ([OSError(), Response(feed)], "1.11.0"),
+        ([Response(fixture("v" + VERSION))], None),
+    ):
+        with patch("urllib.request.build_opener") as factory:
+            factory.return_value.open.side_effect = replies
+            found = updates.fetch_latest()
+            assert (found.version if found else None) == expected
+            if len(replies) > 1 and isinstance(replies[0], Response):
+                assert factory.return_value.open.call_args_list[1].args[0].full_url == updates.HISTORY
+    console("PASS Windows platform selection, latest compatible version, history and offline fallback")
     win.go(7)
     app.processEvents()
-    preview = ReleaseDialog(win, sample, "1.1.0")
+    preview = ReleaseDialog(win, sample, "1.1.1")
     preview.show()
     app.processEvents()
     if ONWIN and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RICE_UI_CAPTURE") == "1":
