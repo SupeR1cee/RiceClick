@@ -1,7 +1,36 @@
 import AppKit
 import SwiftUI
 
-// Use AppKit's blur for the window. SwiftUI draws the tint and never reads screen pixels.
+// The content view starts below the title bar. AppKit must draw its own background
+// there, even when the area behind the SwiftUI content uses a visual effect.
+enum RiceWindows {
+    static func settings(size: NSSize = NSSize(width: 898, height: 655)) -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: size),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        configure(window, title: "RiceClick")
+        return window
+    }
+
+    static func task(_ title: String, size: NSSize) -> NSPanel {
+        let panel = NSPanel(
+            contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable],
+            backing: .buffered, defer: false)
+        configure(panel, title: title)
+        return panel
+    }
+
+    private static func configure(_ window: NSWindow, title: String) {
+        window.title = title
+        window.isReleasedWhenClosed = false
+        window.backgroundColor = .windowBackgroundColor
+        window.isOpaque = true
+        window.titleVisibility = .visible
+        window.titlebarAppearsTransparent = false
+    }
+}
+
+// AppKit supplies the content blur. SwiftUI draws the tint without reading screen pixels.
 struct MacMaterial: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let effect = NSVisualEffectView()

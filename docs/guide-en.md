@@ -1,4 +1,4 @@
-# RiceClick for Mac · 1.1.1
+# RiceClick for Mac · 1.1.2
 
 RiceClick is a Finder utility from the RiceBox family. Open the app to see its settings. Switch between English and Simplified Chinese in the bottom left. The language of the macOS Services entry follows the system.
 
@@ -16,7 +16,7 @@ RiceClick is a Finder utility from the RiceBox family. Open the app to see its s
 - Recipes can contain 1–12 local steps. Add a built-in example or build your own. Sequential passes each result to the next step. Put reports or a ZIP last. A final report keeps the preceding files. Independent starts each action from the originals and saves separate results. Review custom parameters before sharing a .riceclick file. Legacy .ricebox files can be imported.
 - History remembers up to 40 local runs by default. Select new files to reuse a recipe. Undo checks whether the result still matches the recorded folder before moving it to Trash with confirmation. If a result changed, review it yourself. Clearing history keeps outputs and saved recipes.
 - Privacy lets you disable and clear the history or forget reference parameters. References store settings instead of a link to the source.
-- About & Updates includes the guides, licenses and uninstall option. Opening the main window checks official GitHub releases by default. When a newer Mac version is available, view its changes and choose View download or Remind me later. You can turn off launch checks or check manually here. No files or keys are sent. Installation is manual.
+- About & Updates includes the guides, licenses and uninstall option. Opening the main window checks official GitHub releases by default. When a newer Mac version is available, view its changes and choose View download or Remind me later. You can turn off launch checks or check manually here. If the newest release only contains a Windows package, RiceClick looks for the latest compatible Mac version. No files or keys are sent. Installation is manual.
 
 Closing the settings window keeps the Finder service available. Choose Quit RiceClick or press Command-Q while settings are active to quit. Remove keys and clear history before uninstalling if desired. Removing the app leaves preferences, Keychain entries and results in place.
 

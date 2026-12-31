@@ -1,37 +1,31 @@
-# RiceClick 米粒右键 v1.1.1 · Windows 与 Mac 正式版
+# RiceClick 米粒右键 v1.1.2 · Windows 与 Mac 正式版
 
-**[下载 Windows x64 版](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-Windows-x64.zip)**　 **[下载 Mac 通用版](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-macOS-universal.dmg)**　 [图文安装指南](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/RiceClick-1.1.1-Install-zh.pdf)　 [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.1/SHA256SUMS)
+**[Windows x64 下载](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Windows-x64.zip)**　 **[Mac 通用版下载](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-macOS-universal.dmg)**　 [图文安装指南](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Install-zh.pdf)　 [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/SHA256SUMS)
 
 ## 这次更新
 
-- 打开应用自动检查新版本。提醒窗显示当前版本、最新版本和更新内容，可稍后再看。
-- Windows 版首次发布。单选文件用右键，多选用「发送到 → RiceClick」。
-- Mac 新增工作台，图片压缩、识别文字、提取 MP3 等六个工具可以直接点开。
-- 两端都加入毛玻璃效果和中英文切换。可以在通用设置里关闭毛玻璃。
+- [Mac] 主窗口和任务弹窗恢复系统标题栏，桌面不再透到文字下方。内容区保留毛玻璃效果。
+- 检查更新时只提示适合当前系统的正式版，跳过未传完或版本号不符的安装包。
+- 如果最近只更新了另一平台，会继续查找适合本机的版本。
 
 ## What's new
 
-- See new versions and changes when you open RiceClick. Download at your convenience.
-- Windows Explorer integration supports one selection or Send to for multiple files.
-- The new Mac workbench puts six common tools within reach.
-- Both systems offer a language switch and optional frosted glass.
+- [Mac] Native title bars keep the window title readable above frosted content.
+- Check for stable installers matching your platform and the release version. Skip incomplete uploads.
+- Find the latest compatible installer if a release is only for another platform.
 
-## 第一次打开
+## 安装和升级
 
-**Windows 10 22H2 / 11，x64**　把 ZIP 完整解压到固定目录，运行 RiceClick.exe，进入「右键菜单」点「启用右键入口」。Windows 11 可能要先点「显示更多选项」。移动或删除程序前请移除入口。[Windows 使用说明](https://github.com/SupeR1cee/RiceClick/blob/v1.1.1/windows/README.md)
+**Mac**　适用于 macOS 14 及以上，Apple 芯片和 Intel 共用一个 DMG。先退出旧版，再把新应用拖入「应用程序」。
 
-**macOS 14 及以上**　打开 DMG，把 RiceClick 拖到「应用程序」。打开一次后，在访达右键或「服务」中选择 RiceClick。升级前请先退出旧版，只保留一个使用中的副本。[Mac 使用说明](https://github.com/SupeR1cee/RiceClick/blob/v1.1.1/使用说明.md)
+**Windows**　适用于 Windows 10 22H2 和 Windows 11 x64。升级前先移除旧版的右键入口并退出。完整解压 ZIP，运行 RiceClick.exe，重新启用右键入口。
 
-从旧版升级，请先手动安装这次更新。自 1.1.1 起，打开主窗口默认自动检查更新，无需填写仓库。在「关于与更新」可以关闭这项检查。程序不会自动下载安装。
+打开主窗口时默认检查更新。「稍后提醒」会在下次打开时再检查。「查看下载」只打开 GitHub 发布页，不会自动安装。
 
-Windows 包没有发布者签名。Mac 包使用本地临时签名，未通过 Apple 公证。请先核对来源与 SHA256SUMS。遇到恶意软件、文件损坏或校验不一致等提示时请停止安装，保留系统防护。
+Windows 版未做发布者签名，Mac 版使用本地临时签名、未经 Apple 公证。请核实下载来源和校验值，遇到损坏、恶意软件警告或校验失败时请停止安装。
 
-## 测试范围和附件
-
-Windows 包在 GitHub 托管的 Windows Server 2025 x64 上验证。[查看测试记录](https://github.com/SupeR1cee/RiceClick/actions/runs/52925924683)。不同版本的 Windows 菜单、系统提示和显示效果可能不同。Mac 在 Apple 芯片上验证，Intel 版本通过 Rosetta 测试。模型使用模拟数据验证，实际可用性由服务商、模型和账户决定。
-
-日常安装只需选择对应系统的一个安装包。带 source 或 sources 的 ZIP 供开发者使用，分别包含项目源码、Mac 音视频组件源码和 Windows 组件源码。RiceClick-update.json 供应用读取更新说明，无需手动下载。依赖保留各自许可。自动遮挡、OCR 和转写请人工复核，受保护的音乐平台专用格式会跳过。
+[Windows 测试记录](https://github.com/SupeR1cee/RiceClick/actions/runs/52933253181) · [项目首页](https://github.com/SupeR1cee/RiceClick) · [Windows 使用说明](https://github.com/SupeR1cee/RiceClick/blob/v1.1.2/windows/README.md) · [Mac 使用说明](https://github.com/SupeR1cee/RiceClick/blob/v1.1.2/使用说明.md)
 
 ## English
 
-Extract the whole Windows x64 ZIP and run RiceClick.exe. Enable Explorer integration in the app or drop files into Home. For macOS 14 and later, drag RiceClick to Applications and use Finder → Services. Switch language at the lower left. All 71 local actions and 10 recipes work without a service key. Windows is unsigned. The universal Mac app is ad-hoc signed and has not been notarized by Apple. Check the source and SHA-256 values before opening.
+Extract the whole Windows x64 ZIP or install the universal DMG on macOS 14 or later. Remove the old Explorer integration before moving or replacing the Windows app. The Mac app uses an ad-hoc signature without notarization. The Windows build is unsigned. Check the source and SHA-256 values before opening.

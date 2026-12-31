@@ -6,6 +6,7 @@ struct OfficialRelease: Identifiable {
     static let project = "SupeR1cee/RiceClick"
     static let repo = "https://github.com/" + project
     static let api = URL(string: "https://api.github.com/repos/" + project + "/releases/latest")!
+    static let history = URL(string: "https://api.github.com/repos/" + project + "/releases?per_page=30")!
     static let feed = URL(string: repo + "/releases/latest/download/RiceClick-update.json")!
     static let maxSize = 1_000_000
     let tag: String
@@ -15,7 +16,11 @@ struct OfficialRelease: Identifiable {
     var link: URL { URL(string: Self.repo + "/releases/tag/" + tag)! }
 
     struct Envelope: Decodable {
-        struct Asset: Decodable { let name: String }
+        struct Asset: Decodable {
+            let name: String
+            let state: String?
+            let size: Int?
+        }
         let html_url: String
         let tag_name: String
         let draft: Bool
@@ -34,20 +39,59 @@ struct OfficialRelease: Identifiable {
         return parts.compactMap { Int($0) }
     }
 
-    static func parse(_ data: Data, current: String = version) throws -> OfficialRelease? {
+    enum Result {
+        case current
+        case available(OfficialRelease)
+        case differentPlatform([Int])
+    }
+
+    static func selection(_ data: Data, current: String = version) throws -> Result {
         guard data.count <= maxSize else { throw Invalid.release }
-        let release = try JSONDecoder().decode(Envelope.self, from: data)
-        guard !release.draft, !release.prerelease, let old = number(current),
-            let new = number(release.tag_name),
-            release.html_url == repo + "/releases/tag/" + release.tag_name
+        let info = try JSONDecoder().decode(Envelope.self, from: data)
+        guard !info.draft, !info.prerelease, let old = number(current), let new = number(info.tag_name),
+            info.html_url == repo + "/releases/tag/" + info.tag_name
         else { throw Invalid.release }
-        guard old.lexicographicallyPrecedes(new) else { return nil }
-        guard release.assets.contains(where: { item in
+        guard old.lexicographicallyPrecedes(new) else { return .current }
+        let candidate = OfficialRelease(tag: info.tag_name, body: info.body ?? "")
+        let prefix = "riceclick-" + candidate.latest + "-macos-universal."
+        let matches = info.assets.contains { item in
             let name = item.name.lowercased()
-            return name.hasPrefix("riceclick-")
-                && (name.hasSuffix("-macos-universal.dmg") || name.hasSuffix("-macos-universal.zip"))
-        }) else { throw Invalid.release }
-        return OfficialRelease(tag: release.tag_name, body: release.body ?? "")
+            return (name == prefix + "dmg" || name == prefix + "zip")
+                && (item.state == nil || item.state == "uploaded") && (item.size ?? 1) > 0
+        }
+        return matches ? .available(candidate) : .differentPlatform(new)
+    }
+
+    // Inspect each entry separately. A draft or damaged listing must not hide good releases.
+    static func compatible(
+        in data: Data, upTo ceiling: [Int], current: String = version, fromFeed: Bool = false
+    ) throws -> OfficialRelease? {
+        guard data.count <= maxSize, var best = number(current) else { throw Invalid.release }
+        let payload = try JSONSerialization.jsonObject(with: data)
+        let entries = fromFeed
+            ? (payload as? [String: Any])?["previous_platform_releases"] as? [Any]
+            : payload as? [Any]
+        var latest: OfficialRelease?
+        for entry in (entries ?? []).prefix(30) {
+            guard let object = entry as? [String: Any],
+                let item = try? JSONSerialization.data(withJSONObject: object),
+                case .available(let release)? = try? selection(item, current: current),
+                let parts = number(release.tag), best.lexicographicallyPrecedes(parts),
+                !ceiling.lexicographicallyPrecedes(parts)
+            else { continue }
+            latest = release
+            best = parts
+        }
+        return latest
+    }
+
+    static func parse(_ data: Data, current: String = version) throws -> OfficialRelease? {
+        switch try selection(data, current: current) {
+        case .current: return nil
+        case .available(let release): return release
+        case .differentPlatform(let ceiling):
+            return try compatible(in: data, upTo: ceiling, current: current, fromFeed: true)
+        }
     }
 
     func changes(en: Bool) -> [String] {
@@ -74,6 +118,10 @@ struct OfficialRelease: Identifiable {
                 .replacingOccurrences(of: "`", with: "")
                 .replacingOccurrences(of: "**", with: "")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            if line.hasPrefix("[Windows]") { continue }
+            for prefix in ["[Mac]", "[macOS]"] where line.hasPrefix(prefix) {
+                line = String(line.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
+            }
             if !line.isEmpty { groups[index].append(String(line.prefix(240)) + (line.count > 240 ? "…" : "")) }
         }
         for i in (en ? [2, 1, 0] : [1, 2, 0]) where !groups[i].isEmpty { return groups[i] }
@@ -128,23 +176,46 @@ enum Updates {
         cfg.timeoutIntervalForResource = 10
         let session = URLSession(configuration: cfg, delegate: UpdateRedirect(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
+        func get(_ url: URL) async throws -> Data {
+            var req = URLRequest(url: url)
+            req.setValue("RiceClick", forHTTPHeaderField: "User-Agent")
+            let accept = url == OfficialRelease.feed ? "application/octet-stream" : "application/vnd.github+json"
+            req.setValue(accept, forHTTPHeaderField: "Accept")
+            req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+            let (bytes, response) = try await session.bytes(for: req)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                response.expectedContentLength <= OfficialRelease.maxSize else {
+                throw OfficialRelease.Invalid.release
+            }
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < OfficialRelease.maxSize else { throw OfficialRelease.Invalid.release }
+                data.append(byte)
+            }
+            return data
+        }
+        return try await resolve(get)
+    }
+
+    static func resolve(_ get: (URL) async throws -> Data) async throws -> OfficialRelease? {
+        var otherPlatform = false
         for url in [OfficialRelease.api, OfficialRelease.feed] {
             do {
-                var req = URLRequest(url: url)
-                req.setValue("RiceClick", forHTTPHeaderField: "User-Agent")
-                req.setValue(url == OfficialRelease.api ? "application/vnd.github+json" : "application/octet-stream", forHTTPHeaderField: "Accept")
-                req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-                let (bytes, response) = try await session.bytes(for: req)
-                guard (response as? HTTPURLResponse)?.statusCode == 200,
-                    response.expectedContentLength <= OfficialRelease.maxSize else { continue }
-                var data = Data()
-                for try await byte in bytes {
-                    guard data.count < OfficialRelease.maxSize else { throw OfficialRelease.Invalid.release }
-                    data.append(byte)
+                let data = try await get(url)
+                switch try OfficialRelease.selection(data) {
+                case .current: return nil
+                case .available(let release): return release
+                case .differentPlatform(let ceiling):
+                    otherPlatform = true
+                    let fromFeed = url == OfficialRelease.feed
+                    let records = fromFeed ? data : try await get(OfficialRelease.history)
+                    if let match = try OfficialRelease.compatible(in: records, upTo: ceiling, fromFeed: fromFeed) {
+                        return match
+                    }
                 }
-                return try OfficialRelease.parse(data)
             } catch { continue }
         }
+        if otherPlatform { return nil }
         throw OfficialRelease.Invalid.release
     }
 

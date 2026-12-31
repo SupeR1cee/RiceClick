@@ -1,5 +1,13 @@
 # 版本记录 · Changelog
 
+## 1.1.2
+
+- Mac 工作台和任务弹窗改用系统标题栏，标题和窗口按钮有固定底色，内容区仍可切换毛玻璃。增加包含窗口边框的浅色、深色和关闭毛玻璃三组检查。
+- 两个平台按系统、架构、文件名、版本号及上传状态筛选安装包。若最近一次只发了另一平台的版本，会从近期发行记录中找出本机可用的正式版。
+- 更新说明支持按平台展示。单平台发布时，备用说明文件可携带另一平台最近的有效版本。
+
+Native title bars on macOS keep the title readable. Both apps now match finished installers to the current platform and release, with history lookup if another platform shipped more recently.
+
 ## 1.1.1
 
 - 自动查询官方 GitHub 正式版。打开主窗口时如有新版本，会显示当前版本、最新版本和对应语言的更新说明，无需配置仓库。可以稍后再看，或打开发布页自行下载。

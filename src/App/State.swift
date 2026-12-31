@@ -29,7 +29,7 @@ let defaults: UserDefaults = {
     }
     return prefs
 }()
-let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.1"
+let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.2"
 var english: Bool {
     if let value = defaults.string(forKey: "locale") { return value == "en" }
     return !(Locale.preferredLanguages.first?.hasPrefix("zh") ?? true)

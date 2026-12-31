@@ -9,6 +9,7 @@ export RICE_BIN="$app/Contents/MacOS"
 codesign --verify --deep --strict "$app"
 python3 scripts/verify-runtime.py "$app"
 python3 tests/branding.py "$app"
+python3 tests/release_feed.py
 swift tests/Artwork.swift "$app"
 "$RICE_BIN/RiceClick" --self-test
 python3 tests/loopback.py

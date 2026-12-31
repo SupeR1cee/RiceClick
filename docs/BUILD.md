@@ -48,6 +48,10 @@ Use a separate Git repository containing only the intended source files. Review 
 
 Both apps check the stable GitHub release for SupeR1cee/RiceClick. Update the localized bullet lists in the “这次更新” and “What's new” sections of docs/RELEASE.md. Use those notes for the GitHub release body. Run `python3 scripts/release-info.py <output-folder>` to generate the matching RiceClick-update.json fallback. Upload it alongside the two tested installers. Include all files in the final SHA256SUMS. Keep the compact tag format vX.Y.Z and the platform suffixes -Windows-x64.zip and -macOS-universal.dmg. Use the matching repository if publishing a fork.
 
+For a single-platform release, pass `--platform macos` or `--platform windows` and `--previous /path/to/previous/RiceClick-update.json` to scripts/release-info.py. Use the preceding verified official feed. This keeps a single flat entry for the last available installer on the other platform. Each app checks the most recent 30 public releases when the latest version only ships for a different system. Tag individual notes with [Mac] or [Windows] at the start of their bullet to show them on one platform. Untagged notes are shared. Test the feed generator with `python3 tests/release_feed.py`.
+
+For macOS title bar checks, run a debug build and use `build/RiceClick.app/Contents/MacOS/RiceClick --render /path/to/empty-output-directory`. Review the six about-window and task-window captures, including their native frames. Use a standard universal build for packaging.
+
 The optional release prompt uses the official release page. It does not download an installer. GitHub credentials are unnecessary to build or launch either app.
 
 ## Optional Developer ID signing and notarization on macOS

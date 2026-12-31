@@ -8,7 +8,7 @@ enum SelfTest {
         func fixture(_ tag: String, change: Object = [:]) throws -> Data {
             var value: Object = ["tag_name": tag, "html_url": project + "/releases/tag/" + tag,
                 "draft": false, "prerelease": false, "body": notes,
-                "assets": [["name": "RiceClick-1.1.1-macOS-universal.dmg"]]]
+                "assets": [["name": "RiceClick-" + (tag.hasPrefix("v") ? String(tag.dropFirst()) : tag) + "-macOS-universal.dmg"]]]
             value.merge(change) { _, new in new }
             return try JSONSerialization.data(withJSONObject: value)
         }
@@ -25,18 +25,64 @@ enum SelfTest {
             Data("bad".utf8), try fixture("v9.0.0-beta"), try fixture("v9.0.0/../../"),
             try fixture("v9.0.0", change: ["html_url":"https://example.invalid/"]),
             try fixture("v9.0.0", change: ["draft":true]), try fixture("v9.0.0", change: ["prerelease":true]),
-            try fixture("v9.0.0", change:["assets":[["name":"RiceClick-9.0.0-Windows-x64.zip"]]]),
+            try fixture("v9.0.0", change: ["assets": "invalid"]),
         ] {
             do { _ = try OfficialRelease.parse(data); preconditionFailure("Invalid release accepted") }
             catch {}
         }
+        let foreign: Object = ["name": "RiceClick-2.0.0-Windows-x64.zip"]
+        let skipped: [[Object]] = [
+            [], [foreign], [["name": "RiceClick-1.9.0-macOS-universal.dmg"]],
+            [["name": "RiceClick-2.0.0-macOS-arm64.dmg"]],
+            [["name": "RiceClick-2.0.0-macOS-universal.dmg", "state": "starter"]],
+            [["name": "RiceClick-2.0.0-macOS-universal.dmg", "size": 0]],
+        ]
+        for assets in skipped {
+            let result = try OfficialRelease.parse(fixture("v2.0.0", change: ["assets": assets]))
+            precondition(result == nil)
+        }
+        let records = try [
+            fixture("v1.11.0"), fixture("v1.9.0"), fixture("v2.0.0", change: ["assets": [foreign]]),
+            fixture("v1.15.0", change: ["draft": true]), fixture("v1.14.0", change: ["prerelease": true]),
+            fixture("v3.1.0"), Data("{}".utf8),
+        ].map { try JSONSerialization.jsonObject(with: $0) }
+        let index = try JSONSerialization.data(withJSONObject: records)
+        let feed = try fixture("v2.0.0", change: ["assets": [foreign], "previous_platform_releases": records])
+        let fromFeed = try OfficialRelease.parse(feed)
+        let caughtUp = try OfficialRelease.parse(feed, current: "1.11.0")
+        let fromIndex = try OfficialRelease.compatible(in: index, upTo: [2,0,0])
+        precondition(fromFeed?.latest == "1.11.0" && fromIndex?.latest == "1.11.0" && caughtUp == nil)
+        let mixed = OfficialRelease(tag: "v2.0.0", body: "- [Windows] A\n- [Mac] B\n- Common")
+        precondition(mixed.changes(en: false) == ["B", "Common"])
+        print("PASS Mac platform selection, newest compatible version, history and offline fallback")
         precondition(Updates.allowed(URL(string: project + "/releases/download/v1.1.1/RiceClick-update.json")!))
         for text in ["http://github.com/", "https://example.invalid/", "https://github.com/untrusted/RiceClick/releases/download/v1.1.1/RiceClick-update.json", "https://release-assets.githubusercontent.com.example.invalid/"] {
             precondition(!Updates.allowed(URL(string:text)!))
         }
         print("PASS official version check, platform, bilingual release notes, safe destinations and upgrade defaults")
     }
+    static func testTitleBars() {
+        let size = NSSize(width: 425, height: 462)
+        let windows = [RiceWindows.settings(), RiceWindows.task("RiceClick", size: size), Spinner().panel]
+        for window in windows {
+            defer { window.close() }
+            precondition(window.styleMask.contains(.titled))
+            precondition(!window.styleMask.contains(.fullSizeContentView))
+            precondition(window.titleVisibility == .visible && !window.titlebarAppearsTransparent)
+            precondition(window.isOpaque)
+            for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+                window.appearance = NSAppearance(named: appearance)
+                window.effectiveAppearance.performAsCurrentDrawingAppearance {
+                    let background = window.backgroundColor.usingColorSpace(.sRGB)
+                    precondition((background?.alphaComponent ?? 0) > 0.99)
+                }
+            }
+            precondition(window.frame.height > window.contentLayoutRect.height)
+        }
+        print("PASS native title bars with opaque backgrounds in light and dark appearances")
+    }
     static func run() throws {
+        testTitleBars()
         try testUpdates()
         let original = Store.shared.glass
         Store.shared.glass = !original

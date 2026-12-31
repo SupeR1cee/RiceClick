@@ -55,18 +55,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let shouldCheck = reopened || preferences?.isVisible != true
         store.page = page
         if preferences == nil {
-            let w = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 898, height: 655),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false
-            )
-            w.title = "RiceClick"
-            w.isOpaque = false
-            w.backgroundColor = .clear
-            w.titlebarAppearsTransparent = true
+            let w = RiceWindows.settings()
             w.contentMinSize = NSSize(width: 730, height: 485)
             w.setFrameAutosaveName("RiceClick Preferences")
             w.delegate = self
-            w.isReleasedWhenClosed = false
             let host = NSHostingView(rootView: SettingsView(store: store))
             host.sizingOptions = []
             w.contentView = host

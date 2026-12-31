@@ -12,16 +12,9 @@ final class SheetHost: NSObject, NSWindowDelegate {
         let available = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 900)
         let width = min(w, available.width - 40)
         let height = min(h, available.height - 68)
-        let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled, .closable],
-            backing: .buffered, defer: false)
-        panel.title = name
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.titlebarAppearsTransparent = true
+        let panel = RiceWindows.task(name, size: NSSize(width: width, height: height))
         panel.delegate = self
         panel.level = .floating
-        panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         let holder = NSHostingView(
             rootView: view.background(RiceBackdrop())
