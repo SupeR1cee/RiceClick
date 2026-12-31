@@ -1,8 +1,33 @@
-# RiceClick for Windows and Mac
+<p align="center"><a href="https://super1cee.github.io/RiceClick/en/"><img src="site/banner-en.png" width="100%" alt="RiceClick – 71 local file tools for Mac and Windows"></a></p>
 
-Select files in Explorer or Finder and open RiceClick from the context menu. A single recipe can resize and compress a set of images, number the results and create a matching Excel inventory. Each run saves to a new folder and keeps the originals in place.
+<p align="center"><b><a href="https://super1cee.github.io/RiceClick/en/">Website</a> · <a href="https://super1cee.github.io/RiceClick/en/#demos">Demos</a> · <a href="https://super1cee.github.io/RiceClick/en/#tools">Search 71 tools</a> · <a href="../README.md">简体中文</a></b></p>
 
-**[Windows x64 ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Windows-x64.zip)** · **[Universal Mac DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-macOS-universal.dmg)** · [v1.1.2 release](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.2) · [Checksums](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/SHA256SUMS) · [简体中文](../README.md)
+# RiceClick for Mac and Windows
+
+A free, open-source right-click toolkit for Finder and File Explorer. Compress images, extract MP3 audio, recognize text, generate subtitles, edit PDFs and batch rename files. All 71 local actions work without an account or API key. AI assistance is optional.
+
+| Platform | Download v1.1.2 | Help |
+| --- | --- | --- |
+| macOS 14+ · Apple silicon and Intel | **[Universal Mac DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-macOS-universal.dmg)** | [Mac guide](guide-en.md) |
+| Windows 10 22H2 or 11 · x64 | **[Windows ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Windows-x64.zip)** | [Windows guide](../windows/README.md) |
+
+[Release notes](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.2) · [Checksums](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/SHA256SUMS) · [Illustrated guide in Chinese](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Install-zh.pdf)
+
+## Watch it work
+
+<a href="https://super1cee.github.io/RiceClick/en/?demo=compress#demos"><img src="demos/compress-en.jpg" width="720" alt="Compress an image below 500 KB"></a>
+
+| 10-second walkthrough | Result |
+| --- | --- |
+| [Compress images](https://super1cee.github.io/RiceClick/en/?demo=compress#demos) | A 1.4 MB PNG becomes a 368.9 KB JPG. |
+| [Extract MP3 audio](https://super1cee.github.io/RiceClick/en/?demo=mp3#demos) | Save the audio track from a meeting clip. |
+| [Organize files](https://super1cee.github.io/RiceClick/en/?demo=sort#demos) | Sort twelve files into images, documents and video. |
+| [Screenshot OCR](https://super1cee.github.io/RiceClick/en/?demo=ocr#demos) | Turn a meeting notice into an editable TXT file. |
+| [Offline captions](https://super1cee.github.io/RiceClick/en/?demo=captions#demos) | Produce an SRT file and a transcript locally. |
+
+The animations illustrate the Windows menu with results from actual sample runs. On Mac, select the equivalent tool in Finder. For sorting, choose the action directly on Mac.
+
+[All GIFs and videos](demos/README.md)
 
 ## First launch
 

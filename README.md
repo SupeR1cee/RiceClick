@@ -1,16 +1,37 @@
-<p align="center">
-  <img src="docs/images/app-icon.png" width="108" alt="RiceClick">
-</p>
+<p align="center"><a href="https://super1cee.github.io/RiceClick/"><img src="docs/site/banner-zh.png" width="100%" alt="RiceClick 米粒右键 · Windows 和 macOS 的 71 项本机工具"></a></p>
+
+<p align="center"><b><a href="https://super1cee.github.io/RiceClick/">官方网站</a>　 ·　 <a href="https://super1cee.github.io/RiceClick/#demos">功能演示</a>　 ·　 <a href="https://super1cee.github.io/RiceClick/#tools">搜索 71 项工具</a>　 ·　 <a href="docs/README.en.md">English</a></b></p>
 
 # RiceClick 米粒右键
 
-在访达或文件资源管理器里，选中文件，右键打开 RiceClick。比如收到 20 张大小不一的照片，选「投稿配图」就能统一限宽、压缩、编号，顺手做一份 Excel 清单。结果另存到新文件夹，原件留在原处。
+在 **Mac 访达** 或 **Windows 文件资源管理器** 里选中文件，右键打开 RiceClick。压缩图片、提取 MP3、识别文字、生成字幕、合并 PDF、批量改名，都能在本机完成。
 
-**[下载 Windows x64 · ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Windows-x64.zip)**　 **[下载 Mac 通用版 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-macOS-universal.dmg)**　 [中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Install-zh.pdf)
+比如，收到一批大小不一的照片，选「投稿配图」就能限宽、压缩、编号，再生成和成品对应的 Excel 清单。结果保存在新文件夹里，原件留在原处。
 
-[v1.1.2 正式版](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.2) · [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/SHA256SUMS) · [English](docs/README.en.md) · [Windows 说明](windows/README.md) · [Mac 说明](使用说明.md) · [全部 71 项工具](docs/actions.md)
+| 电脑系统 | 下载 v1.1.2 | 使用说明 |
+| --- | --- | --- |
+| macOS 14 及以上 · Apple 芯片和 Intel | **[下载 Mac 通用版 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-macOS-universal.dmg)** | [Mac 使用说明](使用说明.md) |
+| Windows 10 22H2 或 Windows 11 · x64 | **[下载 Windows 版 · ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Windows-x64.zip)** | [Windows 使用说明](windows/README.md) |
 
-**1.1.2 更新**　Mac 的主窗口与任务弹窗恢复了系统标题栏，文字下方有稳定的底色。两端只提示适用于本机的更新。[查看改动](CHANGELOG.md)
+**[图文安装教程 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/RiceClick-1.1.2-Install-zh.pdf)** · [正式发布页](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.2) · [SHA-256 校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.2/SHA256SUMS) · [更新记录](CHANGELOG.md)
+
+免费开源。71 项本机工具不需要 API 密钥，AI 问答可按需配置。支持简体中文和 English。
+
+## 看看右键能做什么
+
+<a href="https://super1cee.github.io/RiceClick/?demo=compress#demos"><img src="docs/demos/compress.gif" width="720" alt="用米粒右键把一张图片压到 500 KB 以内"></a>
+
+| 10 秒演示 | 处理结果 |
+| --- | --- |
+| [图片压缩](https://super1cee.github.io/RiceClick/?demo=compress#demos) | PNG 从 1.4 MB 压到 368.9 KB，另存为 JPG。 |
+| [从视频提取 MP3](https://super1cee.github.io/RiceClick/?demo=mp3#demos) | 从带音轨的会议片段中提取声音，视频原件保留。 |
+| [整理文件夹](https://super1cee.github.io/RiceClick/?demo=sort#demos) | 12 份文件分成 7 张图片、3 份文档和 2 个视频。 |
+| [截图转文字](https://super1cee.github.io/RiceClick/?demo=ocr#demos) | 从会议通知中识别时间和地点，另存为 TXT。 |
+| [离线生成字幕](https://super1cee.github.io/RiceClick/?demo=captions#demos) | 只用本机生成 SRT 字幕和 TXT 文字稿。 |
+
+动图以 Windows 面板为例，结果来自实际处理的样例。Mac 也能用这五个工具，整理文件夹时可以直接点「按类型整理」。
+
+[五张动图和中英文短视频](docs/demos/README.md)
 
 ## Windows 上第一次使用
 
@@ -57,9 +78,9 @@ macOS 14 及以上，Apple 芯片与 Intel 共用一个安装包。打开 DMG，
 - **可选 AI**　71 项本机工具不需要密钥，已包含处理程序。模型设置提供 18 个服务预设、3 个自定义位置和 6 种协议。填写所选服务的实际地址和模型，发送前核对内容与费用。
 
 <details>
-<summary>查看更新提醒和设置界面示例</summary>
+<summary>查看 Mac 和 Windows 的更新提醒与设置</summary>
 
-提醒窗使用示例版本说明。从 1.1.1 开始，打开主窗口默认检查正式版。1.1.2 起，只提示适合当前平台的更新。如果最近只发布了另一个系统的安装包，应用会继续查找当前系统可用的版本。
+图中使用示例版本信息。从 1.1.1 开始，打开主窗口默认检查正式版。1.1.2 起，只提示适合当前平台的更新。如果最近只发布了另一个系统的安装包，应用会继续查找当前系统可用的版本。
 
 <p>
   <img src="docs/images/mac-update-example.png" width="48%" alt="Mac 更新提醒示例">
