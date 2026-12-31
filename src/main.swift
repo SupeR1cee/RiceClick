@@ -51,15 +51,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         ] { edit.addItem(withTitle: t, action: NSSelectorFromString(a), keyEquivalent: k) }
         NSApp.mainMenu = bar
     }
-    @objc func openSettings() { settings(.home) }
+    @objc func openSettings() { settings(.general) }
     func settings(_ page: Page) {
         store.page = page
         if preferences == nil {
             let w = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 820, height: 605),
+                contentRect: NSRect(x: 0, y: 0, width: 898, height: 655),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false
             )
             w.title = "RiceClick"
+            w.isOpaque = false
+            w.backgroundColor = .clear
             w.titlebarAppearsTransparent = true
             w.contentMinSize = NSSize(width: 730, height: 485)
             w.setFrameAutosaveName("RiceClick Preferences")
@@ -260,7 +262,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             add(l("所有历史与撤销…", "History & undo…"), "clock", c) { self.settings(.history) }
         }
         sep()
-        add(l("设置…", "Settings…"), "gearshape", m) { self.settings(.home) }
+        add(l("设置…", "Settings…"), "gearshape", m) { self.settings(.general) }
         add(l("模型与密钥 · ", "Models · ") + store.profile.displayName, "key", m) { self.settings(.models) }
         add(l("退出 RiceClick", "Quit RiceClick"), "power", m) { RunLoop.main.perform { NSApp.terminate(nil) } }
         return m

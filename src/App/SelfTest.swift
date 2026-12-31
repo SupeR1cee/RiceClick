@@ -3,6 +3,12 @@ import Foundation
 
 enum SelfTest {
     static func run() throws {
+        let original = Store.shared.glass
+        Store.shared.glass = !original
+        precondition(defaults.bool(forKey: "frostedGlass") != original)
+        Store.shared.glass = original
+        for key in ["compress", "ocr", "mp3", "inspect", "merge", "names"] { precondition(specs[key] != nil) }
+        precondition(Set(Page.allCases.map(\.icon)).count == Page.allCases.count)
         let list = catalog.tools
         precondition(Set(list.map { $0.op }).count == list.count)
         precondition(list.allSatisfy { !$0.zh.isEmpty && !$0.en.isEmpty })

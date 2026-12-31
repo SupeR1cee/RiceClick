@@ -7,9 +7,9 @@
             let dst = URL(fileURLWithPath: CommandLine.arguments.last!, isDirectory: true)
             try FileManager.default.createDirectory(at: dst, withIntermediateDirectories: true)
             let model = Store.shared
-            func capture<V: View>(_ name: String, _ v: V, width: CGFloat = 820, height: CGFloat = 605) throws
+            func capture<V: View>(_ name: String, _ v: V, width: CGFloat = 898, height: CGFloat = 655) throws
             {
-                let view = NSHostingView(rootView: v.background(Color(nsColor: .windowBackgroundColor)))
+                let view = NSHostingView(rootView: v.background(RiceBackdrop()))
                 view.sizingOptions = []
                 view.frame = NSRect(x: 0, y: 0, width: width, height: height)
                 let scene = NSWindow(

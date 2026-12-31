@@ -1,6 +1,25 @@
 # 构建、验证与发布 · Build and verification
 
-## 本机构建
+## Windows x64
+
+在 macOS 或 Ubuntu 24.04 x64 构建 Windows 依赖。准备 Python 3.12+、CMake、make 等工具。请使用独立的 Windows 构建目录，避免与同版本的 Mac 产物混放。具体流程见 [Windows 说明](../windows/README.md)。
+
+```sh
+python3 windows/build/native.py
+python3 windows/build/package.py
+```
+
+Copy the helper outputs to .work/native on a clean Windows x64 host or use the manual Windows verification workflow. Run the following steps at the repository root on Windows, after the helpers are in place. The first step assembles a fresh package on the test machine.
+
+```powershell
+python windows/build/package.py
+python windows/tests/check.py
+python windows/build/package.py --archive-only
+```
+
+The manual workflow checks out windows-dev, pins the selected source revision across its two jobs and runs the assembled app with generated examples. Its isolated runner also exercises Explorer integration, opens the registered PNG command and removes the test registration. The ZIP is created from the same directory, using its pre-test file manifest. There is no release or write permission. To assemble the matching Windows library sources, use `python3 windows/build/sources.py` on the helper build host. See [Windows component notices](../windows/THIRD_PARTY.md).
+
+## macOS 本机构建
 
 使用 macOS 14 或更高版本及 Apple Command Line Tools。开发验证使用 macOS 15.5、Swift 6.1.2 和 macOS 15.5 SDK，Swift 代码按语言版本 5 编译。准备数 GB 可用空间。首次运行下载由脚本固定校验值的依赖，只展开 Python 安装包，应用使用自己的运行环境。构建过程不安装 Homebrew、系统 Python 或全局软件包。
 
@@ -29,7 +48,7 @@ Use a separate Git repository containing only the intended source files. Review 
 
 RICE_REPOSITORY optionally sets a default public owner/repo in the output bundle. Leaving it unset keeps the repository field blank. Automatic checks remain opt-in. Never place credentials in this field. No remote or GitHub credentials are needed to build or test.
 
-## Before distributing a binary
+## Optional Developer ID signing and notarization on macOS
 
 1. Use a valid Developer ID Application identity for RICE_SIGN_ID when running both build.sh and scripts/package.sh. The build signs the nested executables and libraries first with the hardened runtime and timestamp. The enclosing app is signed last. The packaging script then signs the image.
 2. Test the signed bundle in a separate account or clean Mac. Check both language choices, service registration, an actual image export, an offline transcript and access to a test Keychain entry. Keep API keys out of the repository and logs.

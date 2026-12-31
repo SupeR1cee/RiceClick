@@ -1,4 +1,4 @@
-# RiceClick for Mac · 1.0
+# RiceClick for Mac · 1.1.0
 
 RiceClick is a Finder utility from the RiceBox family. Open the app to see its settings. Switch between English and Simplified Chinese in the bottom left. The language of the macOS Services entry follows the system.
 
@@ -11,7 +11,7 @@ RiceClick is a Finder utility from the RiceBox family. Open the app to see its s
 
 ## Make it your own
 
-- General controls the destination, folder label, comparisons and suggestions. Save beside the originals, choose once or ask every time.
+- Home includes six quick actions, drag and drop, and a language switch. Settings controls the frosted glass, destination, folder label, comparisons and suggestions. Save beside the originals, choose once or ask every time.
 - Context Menu lets you find, hide and star individual actions. Only applicable actions appear for a selection.
 - Recipes can contain 1–12 local steps. Add a built-in example or build your own. Sequential passes each result to the next step. Put reports or a ZIP last. A final report keeps the preceding files. Independent starts each action from the originals and saves separate results. Review custom parameters before sharing a .riceclick file. Legacy .ricebox files can be imported.
 - History remembers up to 40 local runs by default. Select new files to reuse a recipe. Undo checks whether the result still matches the recorded folder before moving it to Trash with confirmation. If a result changed, review it yourself. Clearing history keeps outputs and saved recipes.

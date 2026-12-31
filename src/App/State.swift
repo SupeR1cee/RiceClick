@@ -29,7 +29,7 @@ let defaults: UserDefaults = {
     }
     return prefs
 }()
-let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.0"
 var english: Bool {
     if let value = defaults.string(forKey: "locale") { return value == "en" }
     return !(Locale.preferredLanguages.first?.hasPrefix("zh") ?? true)
@@ -173,18 +173,20 @@ struct Reference: Codable {
     let step: Step
 }
 enum Page: Int, CaseIterable, Identifiable {
-    case home, models, menu, recipes, history, privacy, about
+    case home, menu, recipes, history, models, general, privacy, about
     var id: Int { rawValue }
     var title: String {
         l(
-            ["通用", "模型与密钥", "右键菜单", "常用动作", "处理历史", "隐私与数据", "关于与更新"][rawValue],
-            ["General", "Models & Keys", "Context Menu", "Recipes", "History", "Privacy", "About & Updates"][
-                rawValue])
+            ["工作台", "右键菜单", "常用动作", "处理历史", "模型与密钥", "通用设置", "隐私与数据", "关于与更新"][rawValue],
+            [
+                "Home", "Context Menu", "Recipes", "History", "Models & Keys", "Settings", "Privacy",
+                "About & Updates",
+            ][rawValue])
     }
     var icon: String {
         [
-            "gearshape", "key", "cursorarrow.click.2", "square.stack.3d.up", "clock.arrow.circlepath",
-            "hand.raised", "info.circle",
+            "house", "cursorarrow.click.2", "square.stack.3d.up", "clock.arrow.circlepath", "key",
+            "slider.horizontal.3", "hand.raised", "info.circle",
         ][rawValue]
     }
 }
@@ -192,6 +194,9 @@ final class Store: ObservableObject {
     static let shared = Store()
     @Published var language = english ? "en" : "zh" { didSet { defaults.set(language, forKey: "locale") } }
     @Published var page: Page = .home
+    @Published var glass = defaults.object(forKey: "frostedGlass") as? Bool ?? true {
+        didSet { defaults.set(glass, forKey: "frostedGlass") }
+    }
     @Published var keepHistory = defaults.object(forKey: "keepHistory") as? Bool ?? true {
         didSet {
             defaults.set(keepHistory, forKey: "keepHistory")

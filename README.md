@@ -1,51 +1,60 @@
 <p align="center">
-  <img src="docs/images/app-icon.png" width="116" alt="RiceClick">
+  <img src="docs/images/app-icon.png" width="108" alt="RiceClick">
 </p>
 
 # RiceClick 米粒右键
 
-**[下载 Mac 正式版 v1.0.0 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-macOS-universal.dmg)**　·　[中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-Install-zh.pdf)　·　[发布说明与校验文件](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.0.0)
+在访达或文件资源管理器里，选中文件，右键打开 RiceClick。比如收到 20 张大小不一的照片，选「投稿配图」就能统一限宽、压缩、编号，顺手做一份 Excel 清单。结果另存到新文件夹，原件留在原处。
 
-支持 macOS 14 及以上，Apple 芯片和 Intel 共用一个安装包。**本版使用临时签名，未经过 Apple 公证**，首次打开可能被 macOS 拦截。请先核对下载来源和[文件校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/SHA256SUMS)。若系统提示文件已损坏或含恶意软件，请停止安装。
+**[下载 Windows x64 · ZIP](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-Windows-x64.zip)**　 **[下载 Mac 通用版 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-macOS-universal.dmg)**　 [中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/RiceClick-1.1.0-Install-zh.pdf)
 
-**在访达选中文件，右键就能处理。** 米粒右键是 RiceBox 系列的 Mac 文件工具。有人交来 20 张大小不一的照片？你可以一次限宽、压缩、编号，再拿到一份和成品对应的 Excel 清单。原文件留在原处。
+[v1.1.0 正式版](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.1.0) · [校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.1.0/SHA256SUMS) · [English](docs/README.en.md) · [Windows 说明](windows/README.md) · [Mac 说明](使用说明.md) · [全部 71 项工具](docs/actions.md)
 
-[English](docs/README.en.md) · [使用说明](使用说明.md) · [全部 71 项本机工具](docs/actions.md) · [隐私](PRIVACY.md) · [构建与测试](docs/BUILD.md)
+## Windows 上第一次使用
 
-<img src="docs/images/general-zh.png" width="820" alt="米粒右键主窗口，左侧选择设置，右侧设置保存位置、对比和推荐">
-
-## 用它做什么
-
-| 选中 | 右键可以做的事 |
-| --- | --- |
-| 图片、截图 | 压到 500 KB、去背景、拼图、打水印、OCR、提取表格、遮挡敏感信息 |
-| 视频、录音 | 检查音轨和分辨率、生成联系表、控制体积、提取 MP3、离线转字幕 |
-| PDF、Word、表格 | 合并和拆分、扫描件识字、对比正文、汇总 Excel |
-| 文件夹 | 照示例编号、按类型或月份分类、生成清单、查重、打包 |
-| 一段文字 | 选用自己的模型翻译、校对、整理待办，或结合文件内容继续追问 |
-
-## 两种快捷方式
-
-**说一句话。** 例如「把封面转成 JPG，宽度 900，再压到 500 KB」。常见要求能在本机直接识别。按 ⌘ 回车后先检查步骤，再点执行。
-
-**存为常用动作。** 从 10 个内置组合开始，按需调整最多 12 步。可以从左到右处理上一份结果，也可以让每项操作分别使用原件。[动作示例](examples/)可导入，分享前请核对其中的自定义文字。
+1. 在 Windows 10 22H2 或 Windows 11 的 x64 电脑上，把 ZIP **全部解压**到固定位置，打开里面的 RiceClick.exe。请保留旁边的所有文件夹。
+2. 左侧点「右键菜单」，再点「启用右键入口」。选一张 PNG 右键，找到「RiceClick 米粒右键」。Windows 11 可能要先点「显示更多选项」。
+3. 点击后弹出快捷面板。多选文件用「发送到 → RiceClick」，也可以直接拖到工作台。准备移动或删除程序时先移除右键入口。
 
 <p>
-  <img src="docs/images/command-zh.png" width="34%" alt="多行要求输入框">
-  <img src="docs/images/recipe-zh.png" width="63%" alt="常用动作编辑界面">
+  <img src="docs/images/windows-shell.png" height="382" alt="Windows 经典右键菜单中的 RiceClick 米粒右键">
+  <img src="docs/images/windows-picture.png" height="382" alt="选中 PNG 后的 RiceClick 快捷面板">
+  <img src="docs/images/windows-folder.png" height="382" alt="选中文件夹后推荐分类、清单、查重和空间统计">
 </p>
 
-## 安装与使用
+前两张图来自[同一次系统右键调用](https://github.com/SupeR1cee/RiceClick/actions/runs/52922189887)，第三张展示选择文件夹时的操作。测试环境为 Windows Server 2025 x64。系统负责显示第一层菜单，RiceClick 根据所选内容提供下一步操作。不同 Windows 版本的菜单、文字和图标位置会有差异。
 
-- 适用于 macOS 14 或更新版本。通用构建包含 Apple 芯片与 Intel 两种架构。
-- 可以从[源码构建](docs/BUILD.md)。如果已取得可信的安装镜像，将 RiceClick 拖入应用程序。只留一个活动副本。对外分发前请核对签名和公证状态。
-- 打开主窗口，点「选文件试试」或直接拖入文件。在访达选中文件后，右键找到「RiceClick 米粒右键」或「服务」。左下角切换中英文。
-- 本机动作与离线字幕不需要安装 Python、FFmpeg 或配置密钥。AI 可选，支持 18 个服务预设、3 个自定义配置位和 6 种接口协议。接口模板需要填入实际可用的地址与模型。每次发送 AI 请求前可核对内容和地址。
+<details>
+<summary>查看 Windows 工作台和右键设置</summary>
+<img src="docs/images/windows-home.png" width="820" alt="Windows 工作台">
+<img src="docs/images/windows-menu.png" width="820" alt="启用和配置文件资源管理器右键入口">
+<img src="docs/images/windows-settings.png" width="820" alt="切换毛玻璃、图片预览和操作推荐">
+</details>
 
-## 使用前请留意
+## Mac 上第一次使用
 
-应用按任务新建结果目录。自动遮挡、OCR、字幕和 AI 回答请再检查。音乐平台专用下载格式会提示并跳过。只有主动设置仓库并选择检查时才会访问 GitHub，默认不检查更新。
+macOS 14 及以上，Apple 芯片与 Intel 共用一个安装包。打开 DMG，把 RiceClick 拖到「应用程序」。从那里打开一次，随后在访达选中文件，右键点「RiceClick 米粒右键」或在「服务」里找。工作台也可以选文件、选文件夹或直接拖入。
 
-[发布说明](docs/RELEASE.md) · [版本记录](CHANGELOG.md) · [品牌和旧版数据](docs/品牌与兼容性.md) · [安全说明](SECURITY.md)
+<img src="docs/images/general-zh.png" width="820" alt="Mac 工作台，左下角可切换简体中文和 English">
 
-RiceClick © 2026 SupeR1cee · [MIT](LICENSE)。依赖保留各自许可，二进制分发请同时提供[第三方组件说明和对应音视频源码](THIRD_PARTY.md)。
+**下载提示**　Mac 版使用本地临时签名，尚未通过 Apple 公证。Windows 版未做发布者签名。首次打开可能出现系统提示。先核对仓库和文件校验值，遇到损坏、恶意软件提示或校验不符请停止安装。无需关闭系统防护。
+
+## 常见用法
+
+| 选中 | 可以做什么 |
+| --- | --- |
+| 图片、截图 | 压到 500 KB、去背景、拼图、加水印、识别文字和表格、遮挡敏感信息 |
+| 视频、录音 | 检查音轨和分辨率、控制体积、提取 MP3、离线生成字幕 |
+| PDF、Word、表格 | 合并和拆分 PDF、扫描件识字、对比正文、汇总 Excel |
+| 文件夹 | 按示例编号、按类型或月份分类、生成清单、查重、打包 |
+
+- **用一句话处理**　输入「把封面转成 JPG，宽度 900，再压到 500 KB」。常见要求可在本机识别。按 Windows 的 Ctrl + Enter 或 Mac 的 ⌘ + 回车，检查步骤和保存位置后再执行。
+- **保存常用动作**　从 10 个[内置组合](examples/)开始，按需编排最多 12 步。可以顺序使用上一步的结果，也可以让每项操作分别使用原件。导出前请检查自定义文字。
+- **界面设置**　左下角切换中英文，在「通用设置」调整毛玻璃、保存位置和推荐。系统的菜单样式由操作系统控制。
+- **可选 AI**　71 项本机工具不需要密钥，已包含处理程序。模型设置提供 18 个服务预设、3 个自定义位置和 6 种协议。填写所选服务的实际地址和模型，发送前核对内容与费用。
+
+请人工检查自动遮挡、文字识别、字幕和 AI 回答。受保护的音乐平台专用下载格式会提示并跳过。
+
+[更新记录](CHANGELOG.md) · [构建与测试](docs/BUILD.md) · [隐私](PRIVACY.md) · [安全说明](SECURITY.md) · [旧版数据](docs/品牌与兼容性.md)
+
+RiceClick © 2026 SupeR1cee · [MIT](LICENSE)。第三方组件保留各自许可，详见 [Mac 组件](THIRD_PARTY.md) 和 [Windows 组件](windows/THIRD_PARTY.md)。对应源码包随正式版提供。

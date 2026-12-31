@@ -1,6 +1,6 @@
-RiceClick 米粒右键 1.0.0  |  macOS 14+  |  Apple Silicon + Intel
+RiceClick 米粒右键 1.1.0  |  macOS 14+  |  Apple Silicon + Intel
 
-将 RiceClick 拖入 Applications。打开应用，在左下角选语言，在右上角选几张图片试试。也可在访达右键选择「服务」里的 RiceClick 米粒右键。
+将 RiceClick 拖入 Applications。打开应用，在左下角选语言，在工作台点「选择文件」或拖入图片。也可在访达右键选择「服务」里的 RiceClick 米粒右键。
 本地功能无需 API Key，不改动原文件。首次处理建议先用没有敏感内容的样例。
 如果已装在个人应用程序目录，请只保留一个正在使用的版本，以免出现重复入口。
 如果系统提示无法验证开发者，请使用经验证的公证版本或从已核对的源码本地构建。请保持系统安全设置。

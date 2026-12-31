@@ -9,8 +9,7 @@ struct GroupPanel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 11))
-            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(.quaternary))
+            .riceSurface()
     }
 }
 struct SmallHelp: View {
@@ -67,7 +66,7 @@ struct SettingsView: View {
                         .padding(.horizontal, 10).frame(height: 35)
                         .foregroundStyle(store.page == p ? Color.accentColor : Color.primary)
                         .background(
-                            store.page == p ? Color.accentColor.opacity(0.13) : .clear,
+                            store.page == p ? Color(nsColor: .controlBackgroundColor).opacity(0.77) : .clear,
                             in: RoundedRectangle(cornerRadius: 7)
                         )
                         .contentShape(Rectangle())
@@ -75,25 +74,26 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
                 Spacer()
-                Divider().padding(.bottom, 10)
-                HStack(spacing: 6) {
-                    Image(systemName: "globe").foregroundStyle(.secondary)
-                    Picker(l("界面语言", "Language"), selection: $store.language) {
-                        Text("简体中文").tag("zh")
-                        Text("English").tag("en")
-                    }
-                    .labelsHidden().pickerStyle(.menu).controlSize(.regular)
-                }
-                .padding(.horizontal, 6)
+                RiceLanguageControl(store: store)
             }
             .padding(.horizontal, 12).padding(.vertical, 22)
-            .frame(width: 195).background(.regularMaterial)
+            .frame(width: 195)
+            .background {
+                if store.glass {
+                    Rectangle().fill(.thinMaterial)
+                } else {
+                    Color(nsColor: .controlBackgroundColor)
+                }
+            }
             Divider()
             VStack(spacing: 0) {
                 HStack {
                     Text(store.page.title).font(.system(size: 21, weight: .semibold))
                     Spacer()
-                    if store.page != .models {
+                    if store.page == .home {
+                        Label(l("本机处理优先", "Local processing first"), systemImage: "checkmark.shield")
+                            .font(.callout).foregroundStyle(Color(nsColor: .labelColor).opacity(0.73))
+                    } else if store.page != .models {
                         Button {
                             RunLoop.main.perform { App.shared.choose() }
                         } label: {
@@ -108,7 +108,8 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         switch store.page {
-                        case .home: general
+                        case .home: Workbench(store: store)
+                        case .general: general
                         case .models: ModelPage(store: store)
                         case .menu: menu
                         case .history: history
@@ -121,8 +122,8 @@ struct SettingsView: View {
                 }
                 .id(store.page)
             }
-            .background(Color(nsColor: .windowBackgroundColor))
         }
+        .background(RiceBackdrop())
         .environment(\.locale, Locale(identifier: store.language == "zh" ? "zh_CN" : "en"))
         .onChange(of: store.language) { _, _ in App.shared.buildMenuBar() }
         .onDrop(of: ["public.file-url"], isTargeted: nil) { items in
@@ -145,25 +146,15 @@ struct SettingsView: View {
     }
     private var general: some View {
         Group {
-            HStack(alignment: .center, spacing: 18) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(l("从访达右键开始", "Start in Finder")).font(.system(size: 18, weight: .semibold))
-                    Text(
-                        l(
-                            "选中文件，右键点「RiceClick 米粒右键」。\n也可以把文件拖到这个窗口。",
-                            "Select files, right-click and look for RiceClick in Services. You can also drop files here."
-                        )
-                    )
-                    .font(.callout).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-                    Button(l("看看有哪些工具", "Browse tools")) { store.page = .menu }
-                        .buttonStyle(.link).padding(.top, 2)
+            GroupPanel {
+                MenuRow(title: l("毛玻璃效果", "Frosted glass"), symbol: "circle.lefthalf.filled") {
+                    Toggle("", isOn: $store.glass).labelsHidden().toggleStyle(.switch)
                 }
-                Spacer()
-                Image(nsImage: Brand.icon).resizable().aspectRatio(contentMode: .fit)
-                    .frame(width: 102, height: 102).accessibilityHidden(true)
+                SmallHelp(
+                    l(
+                        "半透明侧栏、柔和背景和玻璃卡片。开启系统的「降低透明度」后使用实色背景。",
+                        "Translucent surfaces respect the system Reduce Transparency setting."))
             }
-            .padding(.horizontal, 20).padding(.vertical, 16)
-            .background(Color.accentColor.opacity(0.085), in: RoundedRectangle(cornerRadius: 12))
             GroupPanel {
                 MenuRow(title: l("保存到", "Save results"), symbol: "folder") {
                     Picker("", selection: $store.outputStyle) {

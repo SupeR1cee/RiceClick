@@ -16,12 +16,15 @@ final class SheetHost: NSObject, NSWindowDelegate {
             contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled, .closable],
             backing: .buffered, defer: false)
         panel.title = name
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.titlebarAppearsTransparent = true
         panel.delegate = self
         panel.level = .floating
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
         let holder = NSHostingView(
-            rootView: view.background(Color(nsColor: .windowBackgroundColor))
+            rootView: view.background(RiceBackdrop())
                 .environment(\.locale, Locale(identifier: english ? "en" : "zh_CN")))
         holder.sizingOptions = []
         panel.contentView = holder
