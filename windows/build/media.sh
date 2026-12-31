@@ -30,7 +30,11 @@ if [[ ! -e "$prefix/lib/libmp3lame.a" ]];then
  make -j"$jobs" -C libmp3lame
  mkdir -p "$prefix/include/lame"
  cp include/lame.h "$prefix/include/lame/"
- cp libmp3lame/.libs/libmp3lame.lib "$prefix/lib/libmp3lame.a"
+ # libtool emits .lib on macOS and .a on Linux with this target.
+ archive=libmp3lame/.libs/libmp3lame.a
+ if [[ ! -f "$archive" ]];then archive=libmp3lame/.libs/libmp3lame.lib;fi
+ test -s "$archive"
+ cp "$archive" "$prefix/lib/libmp3lame.a"
  cp COPYING "$OUT/licenses/libmp3lame.txt"
  cd ..
 fi
