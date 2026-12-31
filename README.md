@@ -4,6 +4,10 @@
 
 # RiceClick 米粒右键
 
+**[下载 Mac 正式版 v1.0.0 · DMG](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-macOS-universal.dmg)**　·　[中文安装图解 · PDF](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-Install-zh.pdf)　·　[发布说明与校验文件](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.0.0)
+
+支持 macOS 14 及以上，Apple 芯片和 Intel 共用一个安装包。**本版使用临时签名，未经过 Apple 公证**，首次打开可能被 macOS 拦截。请先核对下载来源和[文件校验值](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/SHA256SUMS)。若系统提示文件已损坏或含恶意软件，请停止安装。
+
 **在访达选中文件，右键就能处理。** 米粒右键是 RiceBox 系列的 Mac 文件工具。有人交来 20 张大小不一的照片？你可以一次限宽、压缩、编号，再拿到一份和成品对应的 Excel 清单。原文件留在原处。
 
 [English](docs/README.en.md) · [使用说明](使用说明.md) · [全部 71 项本机工具](docs/actions.md) · [隐私](PRIVACY.md) · [构建与测试](docs/BUILD.md)
@@ -31,7 +35,7 @@
   <img src="docs/images/recipe-zh.png" width="63%" alt="常用动作编辑界面">
 </p>
 
-## 安装与试用
+## 安装与使用
 
 - 适用于 macOS 14 或更新版本。通用构建包含 Apple 芯片与 Intel 两种架构。
 - 可以从[源码构建](docs/BUILD.md)。如果已取得可信的安装镜像，将 RiceClick 拖入应用程序。只留一个活动副本。对外分发前请核对签名和公证状态。

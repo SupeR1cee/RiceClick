@@ -1,5 +1,9 @@
 # RiceClick for Mac
 
+**[Download RiceClick v1.0.0 for macOS](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-macOS-universal.dmg)** · [Release notes and checksums](https://github.com/SupeR1cee/RiceClick/releases/tag/v1.0.0) · [Installation guide in Chinese](https://github.com/SupeR1cee/RiceClick/releases/download/v1.0.0/RiceClick-1.0.0-Install-zh.pdf)
+
+The universal app supports Apple Silicon and Intel on macOS 14 and later. This version is ad-hoc signed and has not been notarized by Apple. macOS may block it on first launch. Verify the source and checksums before opening. Stop if macOS reports damage or malware.
+
 Right-click a batch of photos in Finder, cap the width, compress each file, number the results and create a matching Excel inventory. RiceClick keeps the originals in place and puts each run in a new folder. It is a Finder utility in the RiceBox family.
 
 [简体中文](../README.md) · [User guide](guide-en.md) · [71 local actions](actions.md) · [Build from source](BUILD.md)
